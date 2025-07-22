@@ -6,6 +6,8 @@ import LoadingScreen from "./src/screens/LoadingScreen";
 import LoginScreen from "./src/screens/LoginScreen";
 import RegisterScreen from "./src/screens/RegisterScreen";
 
+import MainDrawer from "./src/screens/MainDrawer";
+
 const Stack = createNativeStackNavigator();
 
 export default function App() {
@@ -23,6 +25,7 @@ export default function App() {
         <Stack.Screen name="Loading" component={LoadingScreen} />
         <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="Register" component={RegisterScreen} />
+        <Stack.Screen name="Drawer" component={MainDrawer} />
       </Stack.Navigator>
     </NavigationContainer>
   );

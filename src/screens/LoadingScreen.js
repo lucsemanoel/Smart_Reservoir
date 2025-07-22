@@ -33,6 +33,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#F0F8FF",
   },
+
   logo: {
     width: 350,
     height: 250,

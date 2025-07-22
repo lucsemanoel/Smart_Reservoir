@@ -20,7 +20,7 @@ export default function LoginScreen({ navigation }) {
         <Image source={require("../assets/logo.png")} style={styles.logo} />
       </View>
 
-      <Text style={styles.title}>Bem-vindo ao Smart Reservoir</Text>
+      <Text style={styles.title}>Bem-vindo ao {"\n"} Smart Reservoir</Text>
 
       <TextInput
         style={styles.input}
@@ -31,7 +31,7 @@ export default function LoginScreen({ navigation }) {
       <View style={{ position: "relative" }}>
         <TextInput
           style={styles.input}
-          placeholder="Senha"
+          placeholder="******"
           secureTextEntry={!showSenha}
           value={senha}
           onChangeText={setSenha}
@@ -53,7 +53,11 @@ export default function LoginScreen({ navigation }) {
         </TouchableOpacity>
       </View>
 
-      <TouchableOpacity style={styles.button}>
+      {/* O "navigation.replace" serve para que o usuário não consiga voltar para o login com o botão de voltar. */}
+      <TouchableOpacity
+        style={styles.button}
+        onPress={() => navigation.replace("Drawer")}
+      >
         <Text style={styles.buttonText}>Entrar</Text>
       </TouchableOpacity>
 
@@ -78,11 +82,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "#F0F8FF",
   },
+
   logoContainer: {
     alignItems: "center",
     marginBottom: 100,
     marginTop: -200,
   },
+
   title: {
     fontSize: 28,
     fontWeight: "bold",
@@ -90,6 +96,7 @@ const styles = StyleSheet.create({
     marginVertical: 20,
     color: "#0099cc",
   },
+
   input: {
     backgroundColor: "#ffffff",
     borderRadius: 6,
@@ -98,6 +105,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#ccc",
   },
+
   button: {
     backgroundColor: "#1AA3B5",
     padding: 15,
@@ -105,16 +113,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginVertical: 20,
   },
+
   buttonText: {
     color: "#fff",
     fontWeight: "bold",
     fontSize: 16,
   },
+
   logo: {
     width: 300,
     height: 150,
     resizeMode: "contain",
   },
+
   text: {
     textAlign: "center",
     marginTop: 10,

@@ -96,11 +96,13 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     backgroundColor: "#F0F8FF",
   },
+
   logoContainer: {
     alignItems: "center",
     marginBottom: 83,
     marginTop: -180,
   },
+
   title: {
     fontSize: 28,
     fontWeight: "bold",
@@ -108,6 +110,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     color: "#0099cc",
   },
+
   input: {
     backgroundColor: "#fff",
     borderRadius: 6,
@@ -116,15 +119,28 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#ccc",
   },
+
   button: {
     backgroundColor: "#00aabb",
     padding: 12,
     borderRadius: 6,
     alignItems: "center",
   },
-  buttonText: { color: "#fff", fontWeight: "bold" },
-  text: { textAlign: "center", marginTop: 16 },
-  link: { color: "#29A646" },
+
+  buttonText: {
+    color: "#fff",
+    fontWeight: "bold",
+  },
+
+  text: {
+    textAlign: "center",
+    marginTop: 16,
+  },
+
+  link: {
+    color: "#29A646",
+  },
+
   logo: {
     width: 300,
     height: 150,
