@@ -2,6 +2,7 @@ import React from "react";
 import { createDrawerNavigator } from "@react-navigation/drawer";
 import MainTabs from "./MainTabs";
 import { View, Text, StyleSheet } from "react-native";
+import SupportScreen from "./SupportScreen";
 
 function Placeholder({ route }) {
   return (
@@ -27,7 +28,7 @@ export default function MainDrawer() {
       <Drawer.Screen name="Usuários" component={Placeholder} />
       <Drawer.Screen name="Reservatórios" component={Placeholder} />
       <Drawer.Screen name="Monitoramento" component={Placeholder} />
-      <Drawer.Screen name="Suporte" component={Placeholder} />
+      <Drawer.Screen name="Suporte" component={SupportScreen} />
       <Drawer.Screen name="Sobre" component={Placeholder} />
       <Drawer.Screen name="Notificações de alertas" component={Placeholder} />
       <Drawer.Screen
