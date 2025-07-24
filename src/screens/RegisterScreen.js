@@ -52,7 +52,7 @@ export default function RegisterScreen({ navigation }) {
       <View style={{ position: "relative" }}>
         <TextInput
           style={styles.input}
-          placeholder="Senha"
+          placeholder="******"
           secureTextEntry={!showSenha}
           value={senha}
           onChangeText={setSenha}

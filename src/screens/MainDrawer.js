@@ -4,6 +4,7 @@ import { View, Text, StyleSheet } from "react-native";
 import MainTabs from "./MainTabs";
 import SupportScreen from "./SupportScreen";
 import AlertsScreen from "./AlertsScreen";
+import AboutScreen from "./AboutScreen";
 
 function Placeholder({ route }) {
   return (
@@ -30,7 +31,7 @@ export default function MainDrawer() {
       <Drawer.Screen name="Reservatórios" component={Placeholder} />
       <Drawer.Screen name="Monitoramento" component={Placeholder} />
       <Drawer.Screen name="Suporte" component={SupportScreen} />
-      <Drawer.Screen name="Sobre" component={Placeholder} />
+      <Drawer.Screen name="Sobre" component={AboutScreen} />
       <Drawer.Screen name="Notificações de alertas" component={AlertsScreen} />
       <Drawer.Screen
         name="Sair"
