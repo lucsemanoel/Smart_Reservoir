@@ -1,13 +1,74 @@
-import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import React, { useState } from "react";
+import { View, Text, StyleSheet, Image } from "react-native";
+import { Picker } from "@react-native-picker/picker";
+import { ProgressCircle } from "react-native-svg-charts";
+import { BarChart, Grid, XAxis } from "react-native-svg-charts";
+import logo from "../assets/logo.png";
+import { ScrollView } from "react-native-web";
 
 export default function HomeScreen() {
+  const [selectedReservoir, setSelectedReservoir] =
+    useState("Reservatório 001");
+  const consumoData = [100, 75, 95, 25];
+  const meses = ["Abr", "Mai", "Jun", "Jul"];
+
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.title}>Início</Text>
+    <ScrollView style={styles.container}>
+      <Image source={logo} style={styles.logo} resizeMode="contain" />
+
+      {/* Dropdown */}
+      <View style={styles.pickerContainer}>
+        <Picker
+          selectedValue={selectedReservoir}
+          style={styles.picker}
+          onValueChange={(itemValue) => setSelectedReservoir(itemValue)}
+        >
+          <Picker.Item label="Reservatório 001" value="Reservatório 001" />
+          <Picker.Item label="Reservatório 002" value="Reservatório 002" />|
+          <Picker.Item label="Reservatório 003" value="Reservatório 003" />|
+        </Picker>
       </View>
-    </View>
+
+      {/* Card - Nível de Água */}
+      <View style={styles.card}>
+        <View style={styles.progressWrapper}>
+          <ProgressCircle
+            style={styles.progress}
+            progress={0.5}
+            progressColor="rgb(134, 65, 244)"
+            backgroundColor="#ECECEC"
+            strokeWidth={15}
+          />
+          <View style={styles.progressText}>
+            <Text style={styles.levelLabel}>Nível de água</Text>
+            <Text style={styles.levelValue}>50 %</Text>
+            <Text style={styles.levelDate}>Jul de 2025</Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Card - Consumo */}
+      <View style={styles.card}>
+        <Text style={styles.chartTitle}>Consumo de Reservatório</Text>
+        <BarChart
+          style={{ height: 200 }}
+          data={consumoData}
+          svg={{ fill: "#0196a6" }}
+          contentInset={{ top: 10, bottom: 10 }}
+          spacingInner={0.3}
+        >
+          <Grid />
+        </BarChart>
+        <XAxis
+          style={{ marginTop: 10 }}
+          data={consumoData}
+          formatLabel={(value, index) => meses[index]}
+          contentInset={{ left: 20, right: 20 }}
+          svg={{ fontSize: 12, fill: "#0196a6" }}
+        />
+        <Text style={styles.yAxisLabel}>Litros consumidos</Text>
+      </View>
+    </ScrollView>
   );
 }
 
@@ -18,11 +79,35 @@ const styles = StyleSheet.create({
     backgroundColor: "#F0F8FF",
   },
 
+  logo: {
+    width: 250,
+    height: 150,
+    alignSelf: "center",
+    marginBottom: 20,
+  },
+
+  pickerContainer: {
+    backgroundColor: "#fff",
+    borderRadius: 8,
+    marginBottom: 20,
+    paddingHorizontal: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 1, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+  },
+
+  picker: {
+    height: 50,
+    width: "100%",
+    border: "none",
+  },
+
   card: {
-    backgroundColor: "white",
-    borderRadius: 10,
+    backgroundColor: "#fff",
+    borderRadius: 12,
     padding: 20,
-    marginBottom: 15,
+    marginBottom: 20,
     elevation: 3,
     shadowColor: "#000",
     shadowOffset: { width: 1, height: 2 },
@@ -30,11 +115,50 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
   },
 
-  title: {
-    fontSize: 20,
+  progressWrapper: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  progress: {
+    height: 200,
+    width: 200,
+  },
+
+  progressText: {
+    position: "absolute",
+    alignItems: "center",
+  },
+
+  levelLabel: {
+    fontSize: 14,
+    color: "#555",
+  },
+
+  levelValue: {
+    fontSize: 28,
+    fontWeight: "bold",
+    color: "#000",
+  },
+
+  levelDate: {
+    fontSize: 14,
+    color: "#555",
+    marginTop: 5,
+  },
+
+  chartTitle: {
+    fontSize: 16,
     color: "#0196a6",
     fontWeight: "bold",
     marginBottom: 10,
     textAlign: "center",
+  },
+
+  yAxisLabel: {
+    color: "#0196a6",
+    fontSize: 12,
+    alignSelf: "center",
+    marginTop: 5,
   },
 });

@@ -1,9 +1,12 @@
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Image, ScrollView } from "react-native";
+import logo from "../assets/logo.png";
 
-export default function HomeScreen() {
+export default function SobreScreen() {
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.container} contentContainerStyle={{ paddingBottom: 20 }}>
+      <Image source={logo} style={styles.logo} resizeMode="contain" />
+
       <View style={styles.card}>
         <Text style={styles.title}>Bem-vindo ao Smart Reservoir!</Text>
         <Text style={styles.paragraph}>
@@ -29,7 +32,7 @@ export default function HomeScreen() {
           🔒 Segurança dos nossos usuários em primeiro lugar.
         </Text>
       </View>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -38,6 +41,13 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 20,
     backgroundColor: "#F0F8FF",
+  },
+
+  logo: {
+    width: 250,
+    height: 150,
+    alignSelf: "center",
+    marginBottom: 20,
   },
 
   card: {
@@ -63,7 +73,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: "#333",
   },
-
+  
   listItem: {
     fontSize: 14,
     marginBottom: 8,

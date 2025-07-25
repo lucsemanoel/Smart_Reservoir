@@ -6,6 +6,9 @@ import {
   StyleSheet,
   TouchableOpacity,
   Image,
+  ScrollView,
+  KeyboardAvoidingView,
+  Platform,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -15,78 +18,87 @@ export default function LoginScreen({ navigation }) {
   const [showSenha, setShowSenha] = useState(false);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.logoContainer}>
-        <Image source={require("../assets/logo.png")} style={styles.logo} />
-      </View>
-
-      <Text style={styles.title}>Bem-vindo ao {"\n"} Smart Reservoir</Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Usuário"
-        value={usuario}
-        onChangeText={setUsuario}
-      />
-      <View style={{ position: "relative" }}>
-        <TextInput
-          style={styles.input}
-          placeholder="******"
-          secureTextEntry={!showSenha}
-          value={senha}
-          onChangeText={setSenha}
-        />
-        <TouchableOpacity
-          style={{
-            position: "absolute",
-            right: 15,
-            top: 13,
-            zIndex: 2,
-          }}
-          onPress={() => setShowSenha((prev) => !prev)}
-        >
-          <Ionicons
-            name={showSenha ? "eye" : "eye-off"}
-            size={24}
-            color="#888"
-          />
-        </TouchableOpacity>
-      </View>
-
-      {/* O "navigation.replace" serve para que o usuário não consiga voltar para o login com o botão de voltar. */}
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() => navigation.replace("Drawer")}
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
+    >
+      <ScrollView
+        contentContainerStyle={styles.scrollContainer}
+        keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.buttonText}>Entrar</Text>
-      </TouchableOpacity>
+        <View style={styles.container}>
+          <View style={styles.logoContainer}>
+            <Image source={require("../assets/logo.png")} style={styles.logo} />
+          </View>
 
-      <Text style={styles.text}>
-        Não tem uma conta?
-        <Text
-          style={[styles.link, { color: "#29A646" }]}
-          onPress={() => navigation.navigate("Register")}
-        >
-          {" "}
-          Registre-se
-        </Text>
-      </Text>
-    </View>
+          <Text style={styles.title}>Bem-vindo ao {"\n"} Smart Reservoir</Text>
+
+          <TextInput
+            style={styles.input}
+            placeholder="Usuário"
+            value={usuario}
+            onChangeText={setUsuario}
+          />
+
+          <View style={{ position: "relative" }}>
+            <TextInput
+              style={styles.input}
+              placeholder="******"
+              secureTextEntry={!showSenha}
+              value={senha}
+              onChangeText={setSenha}
+            />
+            <TouchableOpacity
+              style={styles.eyeIcon}
+              onPress={() => setShowSenha((prev) => !prev)}
+            >
+              <Ionicons
+                name={showSenha ? "eye" : "eye-off"}
+                size={24}
+                color="#888"
+              />
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity
+            style={styles.button}
+            onPress={() => navigation.replace("Drawer")}
+          >
+            <Text style={styles.buttonText}>Entrar</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.text}>
+            Não tem uma conta?
+            <Text
+              style={[styles.link, { color: "#29A646" }]}
+              onPress={() => navigation.navigate("Register")}
+            >
+              {" "}
+              Registre-se
+            </Text>
+          </Text>
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
+  scrollContainer: {
+    flexGrow: 1,
+    justifyContent: "center",
+    padding: 20,
+    backgroundColor: "#F0F8FF",
+  },
+
   container: {
     flex: 1,
-    padding: 20,
     justifyContent: "center",
-    backgroundColor: "#F0F8FF",
   },
 
   logoContainer: {
     alignItems: "center",
-    marginBottom: 100,
-    marginTop: -200,
+    marginBottom: 30,
   },
 
   title: {
@@ -129,5 +141,12 @@ const styles = StyleSheet.create({
   text: {
     textAlign: "center",
     marginTop: 10,
+  },
+
+  eyeIcon: {
+    position: "absolute",
+    right: 15,
+    top: 13,
+    zIndex: 2,
   },
 });
