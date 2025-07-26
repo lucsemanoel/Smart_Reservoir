@@ -1,16 +1,44 @@
 import React from "react";
 import { createDrawerNavigator } from "@react-navigation/drawer";
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { View, Text, StyleSheet } from "react-native";
+
 import MainTabs from "./MainTabs";
 import SupportScreen from "./SupportScreen";
 import AlertsScreen from "./AlertsScreen";
 import AboutScreen from "./AboutScreen";
+
+import ReservoirListScreen from "./ReservoirListScreen";
+import ReservoirDetailScreen from "./ReservoirDetailScreen";
+import ReservoirCreateScreen from "./ReservoirCreateScreen";
 
 function Placeholder({ route }) {
   return (
     <View style={styles.container}>
       <Text style={styles.text}>{route.name}</Text>
     </View>
+  );
+}
+
+// Stack para gerenciar as telas de Reservatórios
+const ReservoirStack = createNativeStackNavigator();
+
+function ReservoirNavigator() {
+  return (
+    <ReservoirStack.Navigator screenOptions={{ headerShown: true }}>
+      <ReservoirStack.Screen
+        name="Reservatórios"
+        component={ReservoirListScreen}
+      />
+      <ReservoirStack.Screen
+        name="ReservatórioDetalhes"
+        component={ReservoirDetailScreen}
+      />
+      <ReservoirStack.Screen
+        name="ReservatórioCriar"
+        component={ReservoirCreateScreen}
+      />
+    </ReservoirStack.Navigator>
   );
 }
 
@@ -25,10 +53,9 @@ export default function MainDrawer() {
         drawerInactiveTintColor: "gray",
       }}
     >
-      {/* O menu lateral leva à tela que tem o Tabs */}
       <Drawer.Screen name="Início" component={MainTabs} />
       <Drawer.Screen name="Usuários" component={Placeholder} />
-      <Drawer.Screen name="Reservatórios" component={Placeholder} />
+      <Drawer.Screen name="Reservatórios" component={ReservoirNavigator} />
       <Drawer.Screen name="Monitoramento" component={Placeholder} />
       <Drawer.Screen name="Suporte" component={SupportScreen} />
       <Drawer.Screen name="Sobre" component={AboutScreen} />
@@ -49,7 +76,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     backgroundColor: "#F0F8FF",
   },
-
   text: {
     fontSize: 20,
     color: "#0196a6",
