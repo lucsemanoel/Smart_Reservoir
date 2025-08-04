@@ -43,7 +43,7 @@ export default function LoginScreen({ navigation }) {
           <View style={{ position: "relative" }}>
             <TextInput
               style={styles.input}
-              placeholder="******"
+              placeholder="Senha"
               secureTextEntry={!showSenha}
               value={senha}
               onChangeText={setSenha}
@@ -51,6 +51,7 @@ export default function LoginScreen({ navigation }) {
             <TouchableOpacity
               style={styles.eyeIcon}
               onPress={() => setShowSenha((prev) => !prev)}
+              testID="eye-icon"
             >
               <Ionicons
                 name={showSenha ? "eye" : "eye-off"}
