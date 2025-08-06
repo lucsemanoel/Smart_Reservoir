@@ -1,11 +1,56 @@
 import React, { useState } from "react";
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView
+} from "react-native";
 
-export default function ReservoirCreateScreen() {
+export default function ReservoirCreateScreen({ navigation }) {
   const [nome, setNome] = useState("");
   const [localizacao, setLocalizacao] = useState("");
   const [tipo, setTipo] = useState("");
   const [capacidade, setCapacidade] = useState("");
+  const [mensagem, setMensagem] = useState("");
+
+  const cadastrarReservatorio = () => {
+    const capacidadeFinal = isNaN(parseFloat(capacidade)) ? 0 : parseFloat(capacidade);
+
+    fetch("http://localhost:3000/reservatorios/add", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nome,
+        localizacao,
+        tipo,
+        capacidade: capacidadeFinal,
+      }),
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        console.log("Reservatório cadastrado:", data);
+        setMensagem("Reservatório cadastrado com sucesso!");
+
+        // Limpa os campos
+        setNome("");
+        setLocalizacao("");
+        setTipo("");
+        setCapacidade("");
+
+        // Volta para a tela anterior ou remove mensagem depois de tempo
+        setTimeout(() => {
+          setMensagem("");
+          if (navigation) navigation.goBack();
+        }, 2000);
+      })
+      .catch((error) => {
+        console.error("Erro ao cadastrar reservatório:", error);
+        setMensagem("Erro ao cadastrar reservatório.");
+        setTimeout(() => setMensagem(""), 3000);
+      });
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -32,9 +77,15 @@ export default function ReservoirCreateScreen() {
           keyboardType="numeric"
         />
 
-        <TouchableOpacity style={styles.button}>
+        <TouchableOpacity style={styles.button} onPress={cadastrarReservatorio}>
           <Text style={styles.buttonText}>Cadastrar</Text>
         </TouchableOpacity>
+
+        {mensagem ? (
+          <Text style={{ color: mensagem.includes("Erro") ? "red" : "green", marginTop: 15 }}>
+            {mensagem}
+          </Text>
+        ) : null}
       </View>
     </ScrollView>
   );
