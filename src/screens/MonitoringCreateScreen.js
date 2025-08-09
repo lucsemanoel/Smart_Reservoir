@@ -36,7 +36,7 @@ const CadastroMonitoramento = ({ navigation }) => {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID="container">
       <Text style={styles.titulo}>SMART RESERVOIR</Text>
       <Text style={styles.subtitulo}>Cadastrar Monitoramento</Text>
 
@@ -47,6 +47,7 @@ const CadastroMonitoramento = ({ navigation }) => {
         placeholder="Reservatório"
         value={reservatorio}
         onChangeText={setReservatorio}
+        testID="reservatorioInput"
       />
 
       {/* Período */}
@@ -57,23 +58,29 @@ const CadastroMonitoramento = ({ navigation }) => {
         value={periodo}
         onChangeText={setPeriodo}
         keyboardType="numeric"
+        testID="periodoInput"
       />
 
       {/* Unidade */}
       <Text style={styles.label}>Escolha a Unidade:</Text>
-      <View style={styles.pickerContainer}>
+      <View style={styles.pickerContainer} testID="pickerContainer">
         <Picker
           selectedValue={unidade}
           onValueChange={(itemValue) => setUnidade(itemValue)}
+          testID="unidadePicker"
         >
-          <Picker.Item label="Dias" value="Dias" />
-          <Picker.Item label="Horas" value="Horas" />
-          <Picker.Item label="Minutos" value="Minutos" />
-          <Picker.Item label="Segundos" value="Segundos" />
+          <Picker.Item label="Dias" value="Dias" testID="diasItem" />
+          <Picker.Item label="Horas" value="Horas" testID="horasItem" />
+          <Picker.Item label="Minutos" value="Minutos" testID="minutosItem" />
+          <Picker.Item label="Segundos" value="Segundos" testID="segundosItem" />
         </Picker>
       </View>
 
-      <TouchableOpacity style={styles.botao} onPress={handleCadastro}>
+      <TouchableOpacity 
+        style={styles.botao} 
+        onPress={handleCadastro}
+        testID="cadastrarButton"
+      >
         <Text style={styles.textoBotao}>Cadastrar</Text>
       </TouchableOpacity>
     </View>

@@ -113,14 +113,15 @@ const ListaMonitoramento = ({ navigation }) => {
   };
 
   if (loading) {
-    return <ActivityIndicator size="large" />;
+    return <ActivityIndicator size="large" testID="loadingIndicator"/>;
   }
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID="listaMonitoramentoContainer">
       <TouchableOpacity
         style={styles.cadastroButton}
         onPress={() => navigation.navigate('MonitoramentoCriar')}
+        testID="novoMonitoramentoButton"
       >
         <Text style={styles.cadastroButtonText}>Cadastrar Novo Monitoramento</Text>
       </TouchableOpacity>
@@ -130,14 +131,15 @@ const ListaMonitoramento = ({ navigation }) => {
         transparent={true}
         visible={modalVisible}
         onRequestClose={() => setModalVisible(false)}
+        testID="modalExclusao"
       >
         <View style={styles.modalContainer}>
-          <View style={styles.modalContent}>
+          <View style={styles.modalContent} testID="modalContent">
             <Text style={{ fontSize: 20 }}>Você quer realmente excluir o registro?</Text>
-            <TouchableOpacity onPress={confirmarExclusao}>
+            <TouchableOpacity onPress={confirmarExclusao} testID="confirmarExclusaoButton">
               <Text style={styles.button}>OK</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => setModalVisible(false)}>
+            <TouchableOpacity onPress={() => setModalVisible(false)} testID="cancelarExclusaoButton">
               <Text style={styles.button}>Cancelar</Text>
             </TouchableOpacity>
           </View>
@@ -147,14 +149,16 @@ const ListaMonitoramento = ({ navigation }) => {
       <FlatList
         data={monitoramentos}
         keyExtractor={item => item.idmonitoramento.toString()}
+        testID="monitoramentosFlatList"
         renderItem={({ item }) => (
-          <View style={styles.item}>
+          <View style={styles.item} testID={`monitoramentoItem-${item.idmonitoramento}`}>
             <Text style={styles.name}>Período: {item.periodo}</Text>
             <Text style={styles.email}>Unidade: {item.unidade}</Text>
 
             <TouchableOpacity
               style={styles.editButton}
               onPress={() => handleEditarMonitoramento(item)}
+              testID={`editarButton-${item.idmonitoramento}`}
             >
               <Text style={styles.editButtonText}>Editar</Text>
             </TouchableOpacity>
@@ -165,29 +169,39 @@ const ListaMonitoramento = ({ navigation }) => {
                 setModalVisible(true);
                 setIdMonitoramentoRem(item.idmonitoramento);
               }}
+              testID={`removerButton-${item.idmonitoramento}`}
             >
               <Text style={styles.deleteButtonText}>Remover</Text>
             </TouchableOpacity>
 
             {monitoramentoEditando?.idmonitoramento === item.idmonitoramento && (
-              <View style={styles.editForm}>
+              <View style={styles.editForm} testID="editForm">
                 <Text style={{ fontWeight: 'bold', marginBottom: 8 }}>Editar Monitoramento</Text>
                 <TextInput
                   style={styles.input}
                   value={periodoEdit}
                   onChangeText={setPeriodoEdit}
                   placeholder="Período"
+                  testID="periodoEditInput"
                 />
                 <TextInput
                   style={styles.input}
                   value={unidadeEdit}
                   onChangeText={setUnidadeEdit}
                   placeholder="Unidade"
+                  testID="unidadeEditInput"
                 />
-                <TouchableOpacity style={styles.saveButton} onPress={salvarEdicao}>
+                <TouchableOpacity
+                  style={styles.saveButton}
+                  onPress={salvarEdicao}
+                  testID="salvarEdicaoButton"
+                >
                   <Text style={styles.saveButtonText}>Salvar</Text>
                 </TouchableOpacity>
-                <TouchableOpacity onPress={() => setMonitoramentoEditando(null)}>
+                <TouchableOpacity
+                  onPress={() => setMonitoramentoEditando(null)}
+                  testID="cancelarEdicaoButton"
+                >
                   <Text style={{ color: 'red', marginTop: 8 }}>Cancelar</Text>
                 </TouchableOpacity>
               </View>

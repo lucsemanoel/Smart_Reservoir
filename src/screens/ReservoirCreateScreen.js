@@ -53,10 +53,16 @@ export default function ReservoirCreateScreen({ navigation }) {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.card}>
+    <ScrollView contentContainerStyle={styles.container} testID="reservoirCreateScreen">
+      <View style={styles.card} testID="formCard">
         <Text style={styles.label}>Nome do reservatório</Text>
-        <TextInput style={styles.input} value={nome} onChangeText={setNome} />
+        <TextInput
+          style={styles.input}
+          value={nome}
+          onChangeText={setNome}
+          testID="nomeInput"
+          placeholder="Digite o nome"
+        />
 
         <Text style={styles.label}>Localização</Text>
         <TextInput
@@ -64,10 +70,18 @@ export default function ReservoirCreateScreen({ navigation }) {
           value={localizacao}
           onChangeText={setLocalizacao}
           multiline
+          testID="localizacaoInput"
+          placeholder="Digite a localização"
         />
 
         <Text style={styles.label}>Tipo de reservatório</Text>
-        <TextInput style={styles.input} value={tipo} onChangeText={setTipo} />
+        <TextInput
+          style={styles.input}
+          value={tipo}
+          onChangeText={setTipo}
+          testID="tipoInput"
+          placeholder="Digite o tipo"
+        />
 
         <Text style={styles.label}>Capacidade (Litros)</Text>
         <TextInput
@@ -75,14 +89,26 @@ export default function ReservoirCreateScreen({ navigation }) {
           value={capacidade}
           onChangeText={setCapacidade}
           keyboardType="numeric"
+          testID="capacidadeInput"
+          placeholder="Digite a capacidade"
         />
 
-        <TouchableOpacity style={styles.button} onPress={cadastrarReservatorio}>
+        <TouchableOpacity
+          style={styles.button}
+          onPress={cadastrarReservatorio}
+          testID="cadastrarButton"
+        >
           <Text style={styles.buttonText}>Cadastrar</Text>
         </TouchableOpacity>
 
         {mensagem ? (
-          <Text style={{ color: mensagem.includes("Erro") ? "red" : "green", marginTop: 15 }}>
+          <Text
+            style={{
+              color: mensagem.includes("Erro") ? "red" : "green",
+              marginTop: 15
+            }}
+            testID="mensagemText"
+          >
             {mensagem}
           </Text>
         ) : null}

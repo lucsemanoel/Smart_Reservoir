@@ -20,8 +20,15 @@ export default function Loading({ navigation }) {
   }, [navigation, fadeAnim]);
 
   return (
-    <Animated.View style={[styles.container, { opacity: fadeAnim }]}>
-      <Image source={logo} style={styles.logo} />
+    <Animated.View
+      style={[styles.container, { opacity: fadeAnim }]}
+      testID="loading-container"
+    >
+      <Image
+        source={logo}
+        style={styles.logo}
+        testID="loading-logo"
+      />
     </Animated.View>
   );
 }
