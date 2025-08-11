@@ -10,25 +10,26 @@ import Icon from "react-native-vector-icons/Ionicons";
 
 export default function SupportScreen() {
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
-        <Text style={styles.title}>Suporte</Text>
-        <Text style={styles.text}>
+    <View style={styles.container} testID="support-screen">
+      <View style={styles.card} testID="info-card">
+        <Text style={styles.title} testID="support-title">Suporte</Text>
+        <Text style={styles.text} testID="support-description">
           Nosso suporte técnico está pronto para ajudá-lo a instalar e
           configurar seu sistema Smart Reservoir. Se tiver dúvidas ou precisar
           de assistência, entre em contato conosco!
         </Text>
       </View>
 
-      <View style={styles.contactCard}>
-        <Text style={styles.contactTitle}>Contato com o suporte</Text>
+      <View style={styles.contactCard} testID="contact-card">
+        <Text style={styles.contactTitle} testID="contact-title">Contato com o suporte</Text>
 
         <TouchableOpacity
           style={styles.row}
           onPress={() => Linking.openURL("https://www.google.com/")}
+          testID="whatsapp-button"
         >
-          <Icon name="logo-whatsapp" size={20}/>
-          <Text>
+          <Icon name="logo-whatsapp" size={20} testID="whatsapp-icon" />
+          <Text testID="whatsapp-text">
             {" "}
             <Text style={{ fontWeight: "bold" }}>WhatsApp:</Text>
             <Text style={styles.link}> Fale conosco clicando </Text>
@@ -36,18 +37,18 @@ export default function SupportScreen() {
           </Text>
         </TouchableOpacity>
 
-        <View style={styles.row}>
-          <Icon name="call-outline" size={20} />
-          <Text>
+        <View style={styles.row} testID="phone-row">
+          <Icon name="call-outline" size={20} testID="phone-icon" />
+          <Text testID="phone-text">
             {" "}
             <Text style={{ fontWeight: "bold" }}>Telefone:</Text> (88)
             99999-9999
           </Text>
         </View>
 
-        <View style={styles.row}>
-          <Icon name="time-outline" size={20} />
-          <Text>
+        <View style={styles.row} testID="hours-row">
+          <Icon name="time-outline" size={20} testID="hours-icon" />
+          <Text testID="hours-text">
             {" "}
             <Text style={{ fontWeight: "bold" }}>
               Horário de funcionamento:
@@ -56,9 +57,9 @@ export default function SupportScreen() {
           </Text>
         </View>
 
-        <View style={styles.row}>
-          <Icon name="mail-outline" size={20} />
-          <Text>
+        <View style={styles.row} testID="email-row">
+          <Icon name="mail-outline" size={20} testID="email-icon" />
+          <Text testID="email-text">
             {" "}
             <Text style={{ fontWeight: "bold" }}>Email:</Text>{" "}
             suporte@smartreservoir.com
@@ -66,13 +67,14 @@ export default function SupportScreen() {
         </View>
       </View>
 
-      <View style={styles.cardDescription}>
-        <Text style={styles.text}>
+      <View style={styles.cardDescription} testID="feedback-card">
+        <Text style={styles.text} testID="feedback-text">
           Estamos à disposição para garantir que seu sistema funcione
           perfeitamente! Deixe aqui seu{" "}
           <Text
             style={styles.linkFeedback}
             onPress={() => Linking.openURL("https://www.google.com/")}
+            testID="feedback-link"
           >
             Feedback.
           </Text>

@@ -17,23 +17,26 @@ export default function ReservoirListScreen({ navigation }) {
   }));
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID="reservoir-list-screen">
       <View style={styles.searchContainer}>
         <Ionicons
           name="search-outline"
           size={20}
           color="#888"
           style={styles.searchIcon}
+          testID="search-icon"
         />
         <TextInput
           placeholder="Buscar..."
           value={search}
           onChangeText={setSearch}
           style={styles.searchInput}
+          testID="search-input"
         />
         <TouchableOpacity
           style={styles.createButton}
           onPress={() => navigation.navigate("ReservatórioCriar")}
+          testID="create-button"
         >
           <Text style={styles.createButtonText}>Criar novo</Text>
         </TouchableOpacity>
@@ -45,8 +48,8 @@ export default function ReservoirListScreen({ navigation }) {
         )}
         keyExtractor={(item) => item.id.toString()}
         renderItem={({ item }) => (
-          <View style={styles.listItem}>
-            <Text style={styles.itemText}>{item.name}</Text>
+          <View style={styles.listItem} testID={`reservoir-item-${item.id}`}>
+            <Text style={styles.itemText} testID={`reservoir-name-${item.id}`}>{item.name}</Text>
             <View style={styles.iconGroup}>
               <Ionicons
                 name="eye-outline"
@@ -55,12 +58,14 @@ export default function ReservoirListScreen({ navigation }) {
                 onPress={() =>
                   navigation.navigate("ReservatórioDetalhes", { id: item.id })
                 }
+                testID={`view-icon-${item.id}`}
               />
-              <Ionicons name="create-outline" size={20} style={styles.icon} />
-              <Ionicons name="trash-outline" size={20} style={styles.icon} />
+              <Ionicons name="create-outline" size={20} style={styles.icon} testID={`edit-icon-${item.id}`} />
+              <Ionicons name="trash-outline" size={20} style={styles.icon} testID={`delete-icon-${item.id}`} />
             </View>
           </View>
         )}
+        testID="reservoirs-list"
       />
     </View>
   );

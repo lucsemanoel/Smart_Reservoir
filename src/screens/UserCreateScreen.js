@@ -1,4 +1,3 @@
-// src/views/CadastroUsuario.js
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -45,14 +44,15 @@ const CadastroUsuario = ({ navigation }) => {
 
     return (
         <View style={styles.container}>
-            <Text style={styles.titulo}>SMART RESERVOIR</Text>
-            <Text style={styles.subtitulo}>Cadastre-se</Text>
+            <Text style={styles.titulo} testID="titulo-app">SMART RESERVOIR</Text>
+            <Text style={styles.subtitulo} testID="subtitulo-cadastro">Cadastre-se</Text>
 
             <TextInput
                 style={styles.input}
                 placeholder="Joao.Silva"
                 value={nome}
                 onChangeText={setNome}
+                testID="input-nome"
             />
 
             <TextInput
@@ -61,6 +61,7 @@ const CadastroUsuario = ({ navigation }) => {
                 value={email}
                 onChangeText={setEmail}
                 keyboardType="email-address"
+                testID="input-email"
             />
 
             <TextInput
@@ -69,6 +70,7 @@ const CadastroUsuario = ({ navigation }) => {
                 value={cpf}
                 onChangeText={setCpf}
                 keyboardType="numeric"
+                testID="input-cpf"
             />
 
             <TextInput
@@ -77,6 +79,7 @@ const CadastroUsuario = ({ navigation }) => {
                 value={telefone}
                 onChangeText={setTelefone}
                 keyboardType="phone-pad"
+                testID="input-telefone"
             />
 
             <View style={styles.passwordContainer}>
@@ -86,10 +89,12 @@ const CadastroUsuario = ({ navigation }) => {
                     secureTextEntry={!showSenha}
                     value={senha}
                     onChangeText={setSenha}
+                    testID="input-senha"
                 />
                 <TouchableOpacity
                     style={styles.eyeIcon}
                     onPress={() => setShowSenha(!showSenha)}
+                    testID="botao-mostrar-senha"
                 >
                     <Ionicons
                         name={showSenha ? 'eye' : 'eye-off'}
@@ -99,7 +104,7 @@ const CadastroUsuario = ({ navigation }) => {
                 </TouchableOpacity>
             </View>
 
-            <TouchableOpacity style={styles.botao} onPress={handleCadastro}>
+            <TouchableOpacity style={styles.botao} onPress={handleCadastro} testID="botao-cadastrar">
                 <Text style={styles.textoBotao}>Cadastrar</Text>
             </TouchableOpacity>
         </View>

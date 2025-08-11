@@ -73,7 +73,7 @@ export default function ReservoirDetailScreen() {
   const arrayRange = (start, stop, step) =>
     Array.from({ length: Math.floor((stop - start) / step + 1) }, (_, i) => start + i * step);
 
-    // --- ALTERAÇÃO INICIO ---
+  // --- ALTERAÇÃO INICIO ---
   // Captura largura e altura da tela
   const screenWidth = Dimensions.get('window').width;
   const screenHeight = Dimensions.get('window').height;
@@ -88,16 +88,16 @@ export default function ReservoirDetailScreen() {
 
 
   return (
-    <ScrollView style={styles.container}>
+    <ScrollView style={styles.container} testID="reservoir-detail-screen">
       <Text style={styles.header}>Detalhes do Reservatório</Text>
 
       <View style={styles.cardContainer}>
-        <View style={styles.card}>
+        <View style={styles.card} testID="nivel-card">
           <Text style={styles.cardLabel}>Nível (%)</Text>
           <Text style={styles.cardValue}>{nivel.toFixed(2)}%</Text>
         </View>
 
-        <View style={styles.card}>
+        <View style={styles.card} testID="altura-card">
           <Text style={styles.cardLabel}>Altura (cm)</Text>
           <Text style={styles.cardValue}>{alturaCm.toFixed(2)} cm</Text>
         </View>
@@ -110,6 +110,7 @@ export default function ReservoirDetailScreen() {
           value={altura}
           onChangeText={setAltura}
           style={styles.input}
+          testID="altura-input"
         />
         <TextInput
           placeholder="Largura (cm)"
@@ -117,6 +118,7 @@ export default function ReservoirDetailScreen() {
           value={largura}
           onChangeText={setLargura}
           style={styles.input}
+          testID="largura-input"
         />
         <TextInput
           placeholder="Profundidade (cm)"
@@ -124,8 +126,9 @@ export default function ReservoirDetailScreen() {
           value={profundidade}
           onChangeText={setProfundidade}
           style={styles.input}
+          testID="profundidade-input"
         />
-        <Button title="Enviar Dimensões" onPress={enviarDimensoes} />
+        <Button title="Enviar Dimensões" onPress={enviarDimensoes} testID="enviar-dimensoes-button" />
       </View>
 
       <Text style={styles.chartTitle}>Histórico de Altura da Água</Text>

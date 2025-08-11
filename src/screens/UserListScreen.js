@@ -1,4 +1,3 @@
-// ...importações
 import React, { useEffect, useState } from 'react';
 import {
     View,
@@ -132,15 +131,13 @@ const ListaUsuarios = ({ navigation }) => {
         return <ActivityIndicator size="large" />;
     }
 
-
-
-
     return (
         <View style={styles.container}>
             {/* Botão para cadastrar no topo */}
             <TouchableOpacity
                 style={styles.cadastroButton}
                 onPress={() => navigation.navigate('UsuáriosCriar')}
+                testID="botao-cadastrar-novo"
             >
                 <Text style={styles.cadastroButtonText}>Cadastrar Novo Usuário</Text>
             </TouchableOpacity>
@@ -149,14 +146,15 @@ const ListaUsuarios = ({ navigation }) => {
                 animationType="slide"
                 transparent={true}
                 visible={modalVisible}
+                testID="modal-confirmacao"
             >
                 <View style={styles.modalContainer}>
                     <View style={styles.modalContent}>
-                        <Text style={{ fontSize: 20 }}>Você quer realmente excluir o registro?</Text>
-                        <TouchableOpacity onPress={delRegistro}>
+                        <Text style={{ fontSize: 20 }} testID="texto-modal">Você quer realmente excluir o registro?</Text>
+                        <TouchableOpacity testID="botao-confirmar-remocao" onPress={delRegistro}>
                             <Text style={styles.button}>OK</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity onPress={fecharModal}>
+                        <TouchableOpacity testID="botao-cancelar-remocao" onPress={fecharModal}>
                             <Text style={styles.button}>Cancelar</Text>
                         </TouchableOpacity>
                     </View>
@@ -176,6 +174,7 @@ const ListaUsuarios = ({ navigation }) => {
                         <TouchableOpacity
                             style={styles.editButton}
                             onPress={() => handleEditarUsuario(item)}
+                            testID="botao-editar"
                         >
                             <Text style={styles.editButtonText}>Editar</Text>
                         </TouchableOpacity>
@@ -186,36 +185,41 @@ const ListaUsuarios = ({ navigation }) => {
                                 setModalVisible(true);
                                 setIdUsuarioRem(item.idusuario);
                             }}
+                            testID="botao-remover"
                         >
                             <Text style={styles.deleteButtonText}>Remover</Text>
                         </TouchableOpacity>
 
                         {usuarioEditando?.idusuario === item.idusuario && (
-                            <View style={styles.editForm}>
+                            <View style={styles.editForm} testID="form-edicao">
                                 <Text style={{ fontWeight: 'bold', marginBottom: 8 }}>Editar Usuário</Text>
                                 <TextInput
                                     style={styles.input}
                                     value={nomeEdit}
                                     onChangeText={setNomeEdit}
                                     placeholder="Nome"
+                                    testID="input-nome-edit"
                                 />
                                 <TextInput
                                     style={styles.input}
                                     value={emailEdit}
                                     onChangeText={setEmailEdit}
                                     placeholder="Email"
+                                    testID="input-email-edit"
                                 />
                                 <TextInput
                                     style={styles.input}
                                     value={cpfEdit}
                                     onChangeText={setCpfEdit}
                                     placeholder="CPF"
+                                    testID="input-cpf-edit"
                                 />
                                 <TextInput
                                     style={styles.input}
                                     value={telefoneEdit}
                                     onChangeText={setTelefoneEdit}
                                     placeholder="Telefone"
+                                    testID="input-telefone-edit"
                                 />
                                 <TextInput
                                     style={styles.input}
@@ -223,8 +227,9 @@ const ListaUsuarios = ({ navigation }) => {
                                     onChangeText={setSenhaEdit}
                                     placeholder="Senha"
                                     secureTextEntry
+                                    testID="input-senha-edit"
                                 />
-                                <TouchableOpacity style={styles.saveButton} onPress={salvarEdicao}>
+                                <TouchableOpacity style={styles.saveButton} onPress={salvarEdicao} testID="botao-salvar-edicao">
                                     <Text style={styles.saveButtonText}>Salvar</Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity onPress={() => setUsuarioEditando(null)}>
