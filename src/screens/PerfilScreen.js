@@ -2,7 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 import { Ionicons, MaterialIcons } from "@expo/vector-icons";
 
-export default function PerfilScreen() {
+export default function PerfilScreen({ onEditAvatar = () => {} }) {
   const usuario = {
     nome: "João Silva",
     email: "joao.silva@email.com",
@@ -11,45 +11,57 @@ export default function PerfilScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID="perfilScreen">
       {/* Foto do perfil com botão de editar */}
-      <View style={styles.profileContainer}>
+      <View style={styles.profileContainer} testID="profileContainer">
         <View style={styles.avatarWrapper}>
           <Image
             source={require("../assets/avatar.png")}
             style={styles.avatar}
+            testID="avatarImage"
           />
-          <TouchableOpacity style={styles.editIcon}>
-            <Ionicons name="pencil" size={16} color="#fff" />
+          <TouchableOpacity 
+            style={styles.editIcon}
+            testID="editAvatarButton"
+            onPress={onEditAvatar}
+          >
+            <Ionicons name="pencil" size={16} color="#fff" testID="pencilIcon" />
           </TouchableOpacity>
         </View>
-        <Text style={styles.hello}>Olá, {usuario.nome.split(" ")[0]}</Text>
+        <Text style={styles.hello} testID="greetingText">
+          Olá, {usuario.nome.split(" ")[0]}
+        </Text>
       </View>
 
       {/* Cartão com dados */}
-      <View style={styles.card}>
+      <View style={styles.card} testID="dataCard">
         <View style={styles.cardHeader}>
-          <MaterialIcons name="edit" size={20} color="#000" />
-          <Text style={styles.cardTitle}>Editar dados</Text>
+          <MaterialIcons 
+            name="edit" 
+            size={20} 
+            color="#000" 
+            testID="editDataIcon" 
+          />
+          <Text style={styles.cardTitle} testID="editDataText">Editar dados</Text>
         </View>
-        <View style={styles.line}>
-          <Text>
-            <Text style={styles.label}>Nome:</Text> {usuario.nome}
+        <View style={styles.line} testID="nameLine">
+          <Text testID="nameText">
+            <Text style={styles.label} testID="nameLabel">Nome:</Text> {usuario.nome}
           </Text>
         </View>
-        <View style={styles.line}>
-          <Text>
-            <Text style={styles.label}>Email:</Text> {usuario.email}
+        <View style={styles.line} testID="emailLine">
+          <Text testID="emailText">
+            <Text style={styles.label} testID="emailLabel">Email:</Text> {usuario.email}
           </Text>
         </View>
-        <View style={styles.line}>
-          <Text>
-            <Text style={styles.label}>CPF:</Text> {usuario.cpf}
+        <View style={styles.line} testID="cpfLine">
+          <Text testID="cpfText">
+            <Text style={styles.label} testID="cpfLabel">CPF:</Text> {usuario.cpf}
           </Text>
         </View>
-        <View style={styles.line}>
-          <Text>
-            <Text style={styles.label}>Celular:</Text> {usuario.celular}
+        <View style={styles.line} testID="phoneLine">
+          <Text testID="phoneText">
+            <Text style={styles.label} testID="phoneLabel">Celular:</Text> {usuario.celular}
           </Text>
         </View>
       </View>

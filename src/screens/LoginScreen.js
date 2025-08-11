@@ -43,7 +43,7 @@ export default function LoginScreen({ navigation }) {
           <View style={{ position: "relative" }}>
             <TextInput
               style={styles.input}
-              placeholder="******"
+              placeholder="Senha"
               secureTextEntry={!showSenha}
               value={senha}
               onChangeText={setSenha}

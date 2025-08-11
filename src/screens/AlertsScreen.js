@@ -18,37 +18,49 @@ export default function AlertsScreen() {
     const isRead = item.status === "Lido";
 
     return (
-      <View style={styles.card}>
+      <View style={styles.card} testID={`alert-card-${item.id}`}>
         <Text style={styles.title}>Mudança de nível</Text>
-        <Text style={styles.description}>{item.nivel}</Text>
+        <Text style={styles.description} testID={`alert-message-${item.id}`}>
+          {item.nivel}
+        </Text>
         <View style={styles.statusRow}>
           <View
             style={[
               styles.statusBadge,
               { backgroundColor: isRead ? "#4CAF50" : "#E0E0E0" },
             ]}
+            testID={`status-container-${item.id}`}
           >
             <View style={styles.statusContent}>
-              <Text style={styles.statusText}>{item.status}</Text>
+              <Text
+                style={styles.statusText}
+                testID={`status-text-${item.id}`}
+              >
+                {item.status}
+              </Text>
               <Icon
+                testID={`alert-icon-${item.id}`}
                 name={isRead ? "checkmark-circle-outline" : "alert-circle-outline"}
                 size={16}
                 color={isRead ? "#fff" : "#555"}
               />
             </View>
           </View>
-          <Text style={styles.date}>{item.data}</Text>
+          <Text style={styles.date} testID={`alert-date-${item.id}`}>
+            {item.data}
+          </Text>
         </View>
       </View>
     );
   };
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID="alerts-screen">
       <FlatList
         data={alerts}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
+        testID="alerts-list"
       />
     </View>
   );
