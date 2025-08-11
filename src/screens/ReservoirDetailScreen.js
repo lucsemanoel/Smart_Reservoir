@@ -1,8 +1,11 @@
+import { useContext } from 'react';
+import { ReservoirContext } from './ReservoirContext';
 import Paho from 'paho-mqtt';
 import React, { useState, useEffect } from 'react';
 import { View, Text, TextInput, Button, StyleSheet, Dimensions, ScrollView } from 'react-native';
 import { VictoryChart, VictoryLine, VictoryTheme, VictoryAxis } from 'victory';
 import Svg from 'react-native-svg';
+
 
 const client = new Paho.Client(
   'broker.emqx.io',
@@ -30,7 +33,8 @@ export default function ReservoirDetailScreen() {
       const payload = parseFloat(message.payloadString);
 
       if (topic === 'caixa_dagua/nivel') {
-        setNivel(payload);
+        setNivel(payload); // mantém seu estado local
+        setNivelPercentual(payload / 100); // <-- atualiza o contexto para outras telas
       } else if (topic === 'caixa_dagua/altura_cm') {
         setAlturaCm(payload);
 
@@ -86,6 +90,7 @@ export default function ReservoirDetailScreen() {
   const chartHeight = screenHeight * 0.3;
   // --- ALTERAÇÃO FIM ---
 
+  const { setNivelPercentual } = useContext(ReservoirContext);
 
   return (
     <ScrollView style={styles.container}>

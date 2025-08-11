@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { ReservoirContext } from "./ReservoirContext";
 import React, { useState } from "react";
 import { View, Text, StyleSheet, Image } from "react-native";
 import { Picker } from "@react-native-picker/picker";
@@ -11,6 +13,9 @@ export default function HomeScreen() {
     useState("Reservatório 001");
   const consumoData = [100, 75, 95, 25];
   const meses = ["Abr", "Mai", "Jun", "Jul"];
+  // const [nivelPercentual, setNivelPercentual] = useState(0.5); // 0.5 = 50%
+  const { nivelPercentual } = useContext(ReservoirContext);
+
 
   return (
     <ScrollView style={styles.container}>
@@ -34,14 +39,17 @@ export default function HomeScreen() {
         <View style={styles.progressWrapper}>
           <ProgressCircle
             style={styles.progress}
-            progress={0.5}
+            progress={nivelPercentual} // <-- valor dinâmico
             progressColor="rgb(134, 65, 244)"
             backgroundColor="#ECECEC"
             strokeWidth={15}
           />
           <View style={styles.progressText}>
             <Text style={styles.levelLabel}>Nível de água</Text>
-            <Text style={styles.levelValue}>50 %</Text>
+            {/* cálculo baseado no nivelPercentual */}
+            <Text style={styles.levelValue}>
+              {(nivelPercentual * 100).toFixed(0)} %
+            </Text>
             <Text style={styles.levelDate}>Jul de 2025</Text>
           </View>
         </View>
