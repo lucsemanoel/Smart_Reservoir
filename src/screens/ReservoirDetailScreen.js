@@ -77,7 +77,6 @@ export default function ReservoirDetailScreen() {
   const arrayRange = (start, stop, step) =>
     Array.from({ length: Math.floor((stop - start) / step + 1) }, (_, i) => start + i * step);
 
-  // --- ALTERAÇÃO INICIO ---
   // Captura largura e altura da tela
   const screenWidth = Dimensions.get('window').width;
   const screenHeight = Dimensions.get('window').height;
@@ -88,7 +87,6 @@ export default function ReservoirDetailScreen() {
 
   // Altura responsiva (30% da altura da tela)
   const chartHeight = screenHeight * 0.3;
-  // --- ALTERAÇÃO FIM ---
 
   const { setNivelPercentual } = useContext(ReservoirContext);
 
@@ -138,15 +136,13 @@ export default function ReservoirDetailScreen() {
 
       <Text style={styles.chartTitle}>Histórico de Altura da Água</Text>
 
-      {/* --- ALTERAÇÃO INICIO --- */}
-      {/* Removido <Svg> externo */}
       <View style={{ width: '100%', alignItems: 'center' }}>
         <VictoryChart
-          standalone={true} // Victory vai criar o SVG internamente
+          standalone={true}
           width={chartWidth}   // largura responsiva
           height={chartHeight} // Altura responsiva
           theme={VictoryTheme.clean}
-          padding={{ left: 50, right: 20, top: 20, bottom: 50 }} // ajustes para ticks e labels
+          padding={{ left: 50, right: 20, top: 20, bottom: 50 }} 
         >
           <VictoryAxis
             dependentAxis
@@ -164,7 +160,6 @@ export default function ReservoirDetailScreen() {
           />
         </VictoryChart>
       </View>
-      {/* --- ALTERAÇÃO FIM --- */}
     </ScrollView>
   );
 }

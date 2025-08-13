@@ -9,7 +9,8 @@ import logo from "../assets/logo.png";
 import { ScrollView } from "react-native-web";
 
 export default function HomeScreen() {
-  const [selectedReservoir, setSelectedReservoir] = useState("Reservatório 001");
+  const [selectedReservoir, setSelectedReservoir] =
+    useState("Reservatório 001");
   const consumoData = [100, 75, 95, 25];
   const meses = ["Abr", "Mai", "Jun", "Jul"];
   // const [nivelPercentual, setNivelPercentual] = useState(0.5); // 0.5 = 50%
@@ -17,13 +18,8 @@ export default function HomeScreen() {
 
 
   return (
-    <ScrollView style={styles.container} testID="home-screen">
-      <Image
-        source={logo}
-        style={styles.logo}
-        resizeMode="contain"
-        testID="logo"
-      />
+    <ScrollView style={styles.container}>
+      <Image source={logo} style={styles.logo} resizeMode="contain" />
 
       {/* Dropdown */}
       <View style={styles.pickerContainer}>
@@ -31,23 +27,10 @@ export default function HomeScreen() {
           selectedValue={selectedReservoir}
           style={styles.picker}
           onValueChange={(itemValue) => setSelectedReservoir(itemValue)}
-          testID="reservoir-picker"
         >
-          <Picker.Item
-            label="Reservatório 001"
-            value="Reservatório 001"
-            testID="picker-item-Reservatório 001"
-          />
-          <Picker.Item
-            label="Reservatório 002"
-            value="Reservatório 002"
-            testID="picker-item-Reservatório 002"
-          />
-          <Picker.Item
-            label="Reservatório 003"
-            value="Reservatório 003"
-            testID="picker-item-Reservatório 003"
-          />
+          <Picker.Item label="Reservatório 001" value="Reservatório 001" />
+          <Picker.Item label="Reservatório 002" value="Reservatório 002" />|
+          <Picker.Item label="Reservatório 003" value="Reservatório 003" />|
         </Picker>
       </View>
 
@@ -60,7 +43,6 @@ export default function HomeScreen() {
             progressColor="rgb(134, 65, 244)"
             backgroundColor="#ECECEC"
             strokeWidth={15}
-            testID="progress-circle"
           />
           <View style={styles.progressText}>
             <Text style={styles.levelLabel}>Nível de água</Text>
@@ -82,9 +64,8 @@ export default function HomeScreen() {
           svg={{ fill: "#0196a6" }}
           contentInset={{ top: 10, bottom: 10 }}
           spacingInner={0.3}
-          testID="consumption-chart"
         >
-          <Grid testID="chart-grid" />
+          <Grid />
         </BarChart>
         <XAxis
           style={{ marginTop: 10 }}
@@ -92,7 +73,6 @@ export default function HomeScreen() {
           formatLabel={(value, index) => meses[index]}
           contentInset={{ left: 20, right: 20 }}
           svg={{ fontSize: 12, fill: "#0196a6" }}
-          testID="chart-x-axis"
         />
         <Text style={styles.yAxisLabel}>Litros consumidos</Text>
       </View>

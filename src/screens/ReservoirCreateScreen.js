@@ -5,63 +5,65 @@ import {
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  ScrollView
+  ScrollView,
+  Alert,
+  ActivityIndicator,
 } from "react-native";
 
-export default function ReservoirCreateScreen({ navigation }) {
+export default function CadastroReservatorio({ navigation }) {
   const [nome, setNome] = useState("");
   const [localizacao, setLocalizacao] = useState("");
   const [tipo, setTipo] = useState("");
-  const [capacidade, setCapacidade] = useState("");
-  const [mensagem, setMensagem] = useState("");
+  const [altura, setAltura] = useState("");
+  const [profundidade, setProfundidade] = useState("");
+  const [largura, setLargura] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const cadastrarReservatorio = () => {
-    const capacidadeFinal = isNaN(parseFloat(capacidade)) ? 0 : parseFloat(capacidade);
+  const handleCadastro = async () => {
+    if (!nome.trim() || !localizacao.trim()) {
+      Alert.alert("Erro", "Nome e localização são obrigatórios.");
+      return;
+    }
 
-    fetch("http://localhost:3000/reservatorios/add", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        nome,
-        localizacao,
-        tipo,
-        capacidade: capacidadeFinal,
-      }),
-    })
-      .then((response) => response.json())
-      .then((data) => {
-        console.log("Reservatório cadastrado:", data);
-        setMensagem("Reservatório cadastrado com sucesso!");
+    setLoading(true);
 
-        // Limpa os campos
-        setNome("");
-        setLocalizacao("");
-        setTipo("");
-        setCapacidade("");
-
-        // Volta para a tela anterior ou remove mensagem depois de tempo
-        setTimeout(() => {
-          setMensagem("");
-          if (navigation) navigation.goBack();
-        }, 2000);
-      })
-      .catch((error) => {
-        console.error("Erro ao cadastrar reservatório:", error);
-        setMensagem("Erro ao cadastrar reservatório.");
-        setTimeout(() => setMensagem(""), 3000);
+    try {
+      const response = await fetch("http://localhost:3000/reservatorios/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          nome,
+          localizacao,
+          tipo,
+          altura_cm: parseFloat(altura) || 0,
+          profundidade_cm: parseFloat(profundidade) || 0,
+          largura_cm: parseFloat(largura) || 0,
+        }),
       });
+      const data = await response.json();
+
+      if (data.num_erro === 0 || data.success || !data.num_erro) {
+        Alert.alert("Sucesso", "Reservatório cadastrado com sucesso!");
+        navigation.goBack();
+      } else {
+        Alert.alert("Erro", data.msg_erro || "Erro ao cadastrar reservatório.");
+      }
+    } catch (error) {
+      Alert.alert("Erro", "Erro ao cadastrar reservatório: " + error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container} testID="reservoirCreateScreen">
-      <View style={styles.card} testID="formCard">
+    <ScrollView contentContainerStyle={styles.container}>
+      <View style={styles.card}>
         <Text style={styles.label}>Nome do reservatório</Text>
         <TextInput
           style={styles.input}
           value={nome}
           onChangeText={setNome}
-          testID="nomeInput"
-          placeholder="Digite o nome"
+          placeholder="Nome"
         />
 
         <Text style={styles.label}>Localização</Text>
@@ -69,9 +71,8 @@ export default function ReservoirCreateScreen({ navigation }) {
           style={[styles.input, { height: 80 }]}
           value={localizacao}
           onChangeText={setLocalizacao}
+          placeholder="Localização"
           multiline
-          testID="localizacaoInput"
-          placeholder="Digite a localização"
         />
 
         <Text style={styles.label}>Tipo de reservatório</Text>
@@ -79,39 +80,56 @@ export default function ReservoirCreateScreen({ navigation }) {
           style={styles.input}
           value={tipo}
           onChangeText={setTipo}
-          testID="tipoInput"
-          placeholder="Digite o tipo"
+          placeholder="Tipo"
         />
 
-        <Text style={styles.label}>Capacidade (Litros)</Text>
+        <Text
+          style={[
+            styles.label,
+            { marginTop: 10, fontSize: 16, color: "#1AA3B5", fontWeight: "bold" },
+          ]}
+        >
+          Definir dimensões do tanque de água (cm)
+        </Text>
+
+        <Text style={styles.label}>Altura</Text>
         <TextInput
           style={styles.input}
-          value={capacidade}
-          onChangeText={setCapacidade}
+          value={altura}
+          onChangeText={setAltura}
+          placeholder="Altura (cm)"
           keyboardType="numeric"
-          testID="capacidadeInput"
-          placeholder="Digite a capacidade"
+        />
+
+        <Text style={styles.label}>Profundidade</Text>
+        <TextInput
+          style={styles.input}
+          value={profundidade}
+          onChangeText={setProfundidade}
+          placeholder="Profundidade (cm)"
+          keyboardType="numeric"
+        />
+
+        <Text style={styles.label}>Largura</Text>
+        <TextInput
+          style={styles.input}
+          value={largura}
+          onChangeText={setLargura}
+          placeholder="Largura (cm)"
+          keyboardType="numeric"
         />
 
         <TouchableOpacity
-          style={styles.button}
-          onPress={cadastrarReservatorio}
-          testID="cadastrarButton"
+          style={[styles.button, loading && { backgroundColor: "#999" }]}
+          onPress={handleCadastro}
+          disabled={loading}
         >
-          <Text style={styles.buttonText}>Cadastrar</Text>
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.buttonText}>Cadastrar</Text>
+          )}
         </TouchableOpacity>
-
-        {mensagem ? (
-          <Text
-            style={{
-              color: mensagem.includes("Erro") ? "red" : "green",
-              marginTop: 15
-            }}
-            testID="mensagemText"
-          >
-            {mensagem}
-          </Text>
-        ) : null}
       </View>
     </ScrollView>
   );
@@ -133,6 +151,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     padding: 10,
     marginBottom: 15,
+    fontSize: 16,
   },
   button: {
     backgroundColor: "#1AA3B5",
@@ -141,5 +160,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginTop: 10,
   },
-  buttonText: { color: "#fff", fontWeight: "bold" },
+  buttonText: { color: "#fff", fontWeight: "bold", fontSize: 16 },
 });

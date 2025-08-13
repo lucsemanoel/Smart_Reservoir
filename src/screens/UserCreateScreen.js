@@ -1,125 +1,211 @@
-import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import React, { useState } from "react";
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+  ActivityIndicator,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
-const CadastroUsuario = ({ navigation }) => {
-    const [nome, setNome] = useState('');
-    const [email, setEmail] = useState('');
-    const [cpf, setCpf] = useState('');
-    const [telefone, setTelefone] = useState('');
-    const [senha, setSenha] = useState('');
-    const [showSenha, setShowSenha] = useState(false);
+export default function CadastroUsuario({ navigation, route }) {
+  const usuarioParaEditar = route?.params?.usuario || null;
 
-    const handleCadastro = async () => {
-        if (!nome || !email || !cpf || !telefone || !senha) {
-            Alert.alert('Erro', 'Preencha todos os campos!');
-            return;
-        }
+  const [nome, setNome] = useState(usuarioParaEditar ? usuarioParaEditar.nome : "");
+  const [email, setEmail] = useState(usuarioParaEditar ? usuarioParaEditar.email : "");
+  const [cpf, setCpf] = useState(usuarioParaEditar ? usuarioParaEditar.cpf : "");
+  const [telefone, setTelefone] = useState(usuarioParaEditar ? usuarioParaEditar.telefone : "");
+  const [senha, setSenha] = useState("");  // Não preenche a senha por segurança
+  const [showSenha, setShowSenha] = useState(false);
 
-        try {
-            const response = await fetch('http://localhost:3000/usuarios/signup', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    nome,
-                    cpf,
-                    telefone,
-                    email,
-                    password: senha
-                }),
-            });
+  const [mensagem, setMensagem] = useState("");
+  const [loading, setLoading] = useState(false);
 
-            const data = await response.json();
+  const cadastrarUsuario = async () => {
+    if (!nome || !email || !cpf || !telefone || (!usuarioParaEditar && !senha)) {
+      setMensagem("Erro: preencha todos os campos.");
+      setTimeout(() => setMensagem(""), 2500);
+      return;
+    }
 
-            if (response.ok) {
-                Alert.alert('Sucesso', data.msg);
-                navigation.goBack(); // Volta para ListaUsuarios
-            } else {
-                throw new Error(data.msg_erro || 'Erro ao cadastrar');
-            }
-        } catch (error) {
-            Alert.alert('Erro', error.message);
-        }
-    };
+    try {
+      setLoading(true);
 
-    return (
-        <View style={styles.container}>
-            <Text style={styles.titulo} testID="titulo-app">SMART RESERVOIR</Text>
-            <Text style={styles.subtitulo} testID="subtitulo-cadastro">Cadastre-se</Text>
+      const url = usuarioParaEditar
+        ? "http://localhost:3000/usuarios/update"
+        : "http://localhost:3000/usuarios/signup";
 
-            <TextInput
-                style={styles.input}
-                placeholder="Joao.Silva"
-                value={nome}
-                onChangeText={setNome}
-                testID="input-nome"
-            />
+      const body = usuarioParaEditar
+        ? {
+            idusuario: usuarioParaEditar.idusuario,
+            nome,
+            email,
+            cpf,
+            telefone,
+            password: senha, 
+          }
+        : {
+            nome,
+            email,
+            cpf,
+            telefone,
+            password: senha,
+          };
 
-            <TextInput
-                style={styles.input}
-                placeholder="Joao.silva@email.com"
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                testID="input-email"
-            />
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
 
-            <TextInput
-                style={styles.input}
-                placeholder="000.000.000-00"
-                value={cpf}
-                onChangeText={setCpf}
-                keyboardType="numeric"
-                testID="input-cpf"
-            />
+      const data = await resp.json();
 
-            <TextInput
-                style={styles.input}
-                placeholder="[64]99999-9999"
-                value={telefone}
-                onChangeText={setTelefone}
-                keyboardType="phone-pad"
-                testID="input-telefone"
-            />
+      if (!resp.ok) {
+        throw new Error(data?.msg_erro || "Erro ao salvar usuário.");
+      }
 
-            <View style={styles.passwordContainer}>
-                <TextInput
-                    style={styles.input}
-                    placeholder="Digite sua senha"
-                    secureTextEntry={!showSenha}
-                    value={senha}
-                    onChangeText={setSenha}
-                    testID="input-senha"
-                />
-                <TouchableOpacity
-                    style={styles.eyeIcon}
-                    onPress={() => setShowSenha(!showSenha)}
-                    testID="botao-mostrar-senha"
-                >
-                    <Ionicons
-                        name={showSenha ? 'eye' : 'eye-off'}
-                        size={24}
-                        color="#888"
-                    />
-                </TouchableOpacity>
-            </View>
+      setMensagem(
+        data?.msg ||
+        (usuarioParaEditar ? "Usuário atualizado com sucesso!" : "Usuário cadastrado com sucesso!")
+      );
 
-            <TouchableOpacity style={styles.botao} onPress={handleCadastro} testID="botao-cadastrar">
-                <Text style={styles.textoBotao}>Cadastrar</Text>
-            </TouchableOpacity>
+      if (!usuarioParaEditar) {
+        setNome("");
+        setEmail("");
+        setCpf("");
+        setTelefone("");
+        setSenha("");
+      }
+
+      setTimeout(() => {
+        setMensagem("");
+        navigation?.goBack();
+      }, 1800);
+    } catch (e) {
+      setMensagem(`Erro: ${e.message}`);
+      setTimeout(() => setMensagem(""), 3000);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <ScrollView contentContainerStyle={styles.container} testID="usuarioCreateScreen">
+      <View style={styles.card} testID="formCard">
+        <Text style={styles.label}>Nome</Text>
+        <TextInput
+          style={styles.input}
+          value={nome}
+          onChangeText={setNome}
+          placeholder="Joao.Silva"
+          testID="nomeInput"
+        />
+
+        <Text style={styles.label}>E-mail</Text>
+        <TextInput
+          style={styles.input}
+          value={email}
+          onChangeText={setEmail}
+          placeholder="joao.silva@email.com"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          testID="emailInput"
+        />
+
+        <Text style={styles.label}>CPF</Text>
+        <TextInput
+          style={styles.input}
+          value={cpf}
+          onChangeText={setCpf}
+          placeholder="000.000.000-00"
+          keyboardType="numeric"
+          testID="cpfInput"
+        />
+
+        <Text style={styles.label}>Telefone</Text>
+        <TextInput
+          style={styles.input}
+          value={telefone}
+          onChangeText={setTelefone}
+          placeholder="(88) 99999-9999"
+          keyboardType="phone-pad"
+          testID="telefoneInput"
+        />
+
+        <Text style={styles.label}>Senha</Text>
+        <View style={styles.passwordContainer}>
+          <TextInput
+            style={[styles.input, { paddingRight: 42 }]}
+            value={senha}
+            onChangeText={setSenha}
+            placeholder="Digite a senha"
+            secureTextEntry={!showSenha}
+            testID="senhaInput"
+          />
+          <TouchableOpacity
+            style={styles.eyeIcon}
+            onPress={() => setShowSenha((s) => !s)}
+            testID="toggleSenha"
+          >
+            <Ionicons name={showSenha ? "eye" : "eye-off"} size={22} color="#888" />
+          </TouchableOpacity>
         </View>
-    );
-};
+
+        <TouchableOpacity
+          style={[styles.button, loading && { opacity: 0.7 }]}
+          onPress={cadastrarUsuario}
+          disabled={loading}
+          testID="cadastrarButton"
+        >
+          {loading ? (
+            <ActivityIndicator />
+          ) : (
+            <Text style={styles.buttonText}>
+              {usuarioParaEditar ? "Salvar Alterações" : "Cadastrar"}
+            </Text>
+          )}
+        </TouchableOpacity>
+
+        {!!mensagem && (
+          <Text
+            style={{ color: mensagem.startsWith("Erro") ? "red" : "green", marginTop: 15 }}
+            testID="mensagemText"
+          >
+            {mensagem}
+          </Text>
+        )}
+      </View>
+    </ScrollView>
+  );
+}
 
 const styles = StyleSheet.create({
-    container: { flex: 1, backgroundColor: '#fff', padding: 20, justifyContent: 'center' },
-    titulo: { fontSize: 24, fontWeight: 'bold', textAlign: 'center', marginBottom: 30, color: '#1a73e8' },
-    subtitulo: { fontSize: 20, textAlign: 'center', marginBottom: 30, color: '#333' },
-    input: { height: 50, borderColor: '#ccc', borderWidth: 1, borderRadius: 8, paddingHorizontal: 15, marginBottom: 15, fontSize: 16 },
-    passwordContainer: { position: 'relative' },
-    eyeIcon: { position: 'absolute', right: 15, top: 13 },
-    botao: { backgroundColor: '#1a73e8', padding: 15, borderRadius: 8, alignItems: 'center', marginTop: 20, marginBottom: 15 },
-    textoBotao: { color: '#fff', fontSize: 18, fontWeight: 'bold' },
+  container: { flexGrow: 1, padding: 20, backgroundColor: "#E6F4F9" },
+  card: {
+    backgroundColor: "#fff",
+    borderRadius: 8,
+    padding: 20,
+    elevation: 3,
+  },
+  label: { fontWeight: "bold", marginBottom: 5, color: "#333" },
+  input: {
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 6,
+    padding: 10,
+    marginBottom: 15,
+  },
+  passwordContainer: { position: "relative" },
+  eyeIcon: { position: "absolute", right: 12, top: 12 },
+  button: {
+    backgroundColor: "#1AA3B5",
+    padding: 15,
+    borderRadius: 6,
+    alignItems: "center",
+    marginTop: 10,
+  },
+  buttonText: { color: "#fff", fontWeight: "bold" },
 });
-
-export default CadastroUsuario;

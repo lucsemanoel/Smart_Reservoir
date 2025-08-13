@@ -1,36 +1,40 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from "react";
 import {
   View,
   Text,
   FlatList,
-  ActivityIndicator,
-  StyleSheet,
-  TouchableOpacity,
   TextInput,
-  Modal,
+  TouchableOpacity,
+  StyleSheet,
+  ActivityIndicator,
   Alert,
-} from 'react-native';
-import axios from 'axios';
-import { useFocusEffect } from '@react-navigation/native';
+  Modal,
+} from "react-native";
+import axios from "axios";
+import { useFocusEffect } from "@react-navigation/native";
+import { Ionicons } from "@expo/vector-icons";
 
-
-const ListaMonitoramento = ({ navigation }) => {
+export default function ListaMonitoramento({ navigation }) {
   const [monitoramentos, setMonitoramentos] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+
+  // Estados para edição inline
+  const [monitoramentoEditando, setMonitoramentoEditando] = useState(null);
+  const [periodoEdit, setPeriodoEdit] = useState("");
+  const [unidadeEdit, setUnidadeEdit] = useState("");
 
   const [modalVisible, setModalVisible] = useState(false);
   const [idMonitoramentoRem, setIdMonitoramentoRem] = useState(null);
 
-  const [monitoramentoEditando, setMonitoramentoEditando] = useState(null);
-  const [periodoEdit, setPeriodoEdit] = useState('');
-  const [unidadeEdit, setUnidadeEdit] = useState('');
-
+  // Carregar monitoramentos do backend
   const carregarMonitoramentos = async () => {
+    setLoading(true);
     try {
-      const response = await axios.post('http://localhost:3000/monitoramento/list');
+      const response = await axios.post("http://localhost:3000/monitoramento/list");
       setMonitoramentos(response.data.res || []);
-    } catch (error) {
-      Alert.alert('Erro', 'Erro ao buscar monitoramentos: ' + error.message);
+    } catch (e) {
+      Alert.alert("Erro", "Erro ao carregar monitoramentos: " + e.message);
     } finally {
       setLoading(false);
     }
@@ -38,256 +42,291 @@ const ListaMonitoramento = ({ navigation }) => {
 
   useFocusEffect(
     React.useCallback(() => {
-      // Do something when the screen is focused
       carregarMonitoramentos();
-
-      return () => {
-        // Do something when the screen is unfocused
-        // Useful for cleanup functions
-      };
     }, [])
   );
 
-  useEffect(() => {
-    carregarMonitoramentos();
-  }, []);
-
-  const handleEditarMonitoramento = (monitoramento) => {
-    if (monitoramentoEditando && monitoramentoEditando.idmonitoramento === monitoramento.idmonitoramento) {
-      setMonitoramentoEditando(null);
+  // Iniciar edição inline
+  const iniciarEdicao = (monitoramento) => {
+    if (
+      monitoramentoEditando &&
+      monitoramentoEditando.idmonitoramento === monitoramento.idmonitoramento
+    ) {
+      setMonitoramentoEditando(null); // cancela edição se clicar no mesmo de novo
     } else {
       setMonitoramentoEditando(monitoramento);
-      setPeriodoEdit(monitoramento.periodo || '');
-      setUnidadeEdit(monitoramento.unidade || '');
+      setPeriodoEdit(monitoramento.periodo);
+      setUnidadeEdit(monitoramento.unidade);
     }
   };
 
+  // Salvar edição no backend
   const salvarEdicao = async () => {
     if (!periodoEdit || !unidadeEdit) {
-      Alert.alert('Erro', 'Preencha todos os campos para editar.');
+      Alert.alert("Erro", "Preencha todos os campos.");
       return;
     }
     try {
-      const response = await axios.post('http://localhost:3000/monitoramento/update', {
+      const res = await axios.post("http://localhost:3000/monitoramento/update", {
         idmonitoramento: monitoramentoEditando.idmonitoramento,
         periodo: periodoEdit,
         unidade: unidadeEdit,
       });
-      if (response.data.num_erro === 0) {
-        setMonitoramentos(monitoramentos.map(m =>
-          m.idmonitoramento === monitoramentoEditando.idmonitoramento
-            ? { ...m, periodo: periodoEdit, unidade: unidadeEdit }
-            : m
-        ));
+
+      if (res.data.num_erro === 0) {
+        setMonitoramentos((old) =>
+          old.map((m) =>
+            m.idmonitoramento === monitoramentoEditando.idmonitoramento
+              ? { ...m, periodo: periodoEdit, unidade: unidadeEdit }
+              : m
+          )
+        );
         setMonitoramentoEditando(null);
-        Alert.alert('Sucesso', response.data.msg);
+        Alert.alert("Sucesso", res.data.msg);
       } else {
-        Alert.alert('Erro', response.data.msg_erro || 'Erro ao atualizar monitoramento.');
+        Alert.alert("Erro", res.data.msg_erro || "Erro ao atualizar monitoramento.");
       }
-    } catch (error) {
-      Alert.alert('Erro', 'Erro ao editar monitoramento: ' + error.message);
+    } catch (e) {
+      Alert.alert("Erro", "Erro ao atualizar monitoramento: " + e.message);
     }
   };
 
+  // Remover monitoramento
   const rem = async (idmonitoramento) => {
     try {
-      const res = await axios.post('http://localhost:3000/monitoramento/rem', { idmonitoramento });
+      const res = await axios.post("http://localhost:3000/monitoramento/rem", { idmonitoramento });
       if (res.data.num_erro === 0) {
-        Alert.alert('Sucesso', res.data.msg);
+        Alert.alert("Sucesso", res.data.msg);
         carregarMonitoramentos();
       } else {
-        Alert.alert('Erro', res.data.msg_erro || 'Erro ao remover monitoramento.');
+        Alert.alert("Erro", res.data.msg_erro || "Erro ao remover monitoramento.");
       }
-    } catch (error) {
-      Alert.alert('Erro', 'Erro ao remover monitoramento: ' + error.message);
+    } catch (e) {
+      Alert.alert("Erro", "Erro ao remover monitoramento: " + e.message);
     } finally {
       setModalVisible(false);
       setIdMonitoramentoRem(null);
     }
   };
 
-  const confirmarExclusao = () => {
+  const confirmarRemocao = () => {
     if (idMonitoramentoRem !== null) {
       rem(idMonitoramentoRem);
     }
   };
 
   if (loading) {
-    return <ActivityIndicator size="large" testID="loadingIndicator"/>;
+    return <ActivityIndicator size="large" style={{ marginTop: 20 }} />;
   }
 
   return (
-    <View style={styles.container} testID="listaMonitoramentoContainer">
-      <TouchableOpacity
-        style={styles.cadastroButton}
-        onPress={() => navigation.navigate('MonitoramentoCriar')}
-        testID="novoMonitoramentoButton"
-      >
-        <Text style={styles.cadastroButtonText}>Cadastrar Novo Monitoramento</Text>
-      </TouchableOpacity>
+    <View style={styles.container}>
+      {/* Barra de busca e botão criar */}
+      <View style={styles.searchContainer}>
+        <TextInput
+          placeholder="Buscar monitoramento..."
+          value={search}
+          onChangeText={setSearch}
+          style={styles.searchInput}
+        />
+        <TouchableOpacity
+          style={styles.createButton}
+          onPress={() => navigation.navigate("MonitoramentoCriar")}
+        >
+          <Text style={styles.createButtonText}>Criar novo</Text>
+        </TouchableOpacity>
+      </View>
 
-      <Modal
-        animationType="slide"
-        transparent={true}
-        visible={modalVisible}
-        onRequestClose={() => setModalVisible(false)}
-        testID="modalExclusao"
-      >
-        <View style={styles.modalContainer}>
-          <View style={styles.modalContent} testID="modalContent">
-            <Text style={{ fontSize: 20 }}>Você quer realmente excluir o registro?</Text>
-            <TouchableOpacity onPress={confirmarExclusao} testID="confirmarExclusaoButton">
-              <Text style={styles.button}>OK</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => setModalVisible(false)} testID="cancelarExclusaoButton">
-              <Text style={styles.button}>Cancelar</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-
+      {/* Lista de monitoramentos */}
       <FlatList
-        data={monitoramentos}
-        keyExtractor={item => item.idmonitoramento.toString()}
-        testID="monitoramentosFlatList"
+        data={monitoramentos.filter((m) =>
+          m.periodo.toLowerCase().includes(search.toLowerCase())
+        )}
+        keyExtractor={(item) => item.idmonitoramento.toString()}
         renderItem={({ item }) => (
-          <View style={styles.item} testID={`monitoramentoItem-${item.idmonitoramento}`}>
-            <Text style={styles.name}>Período: {item.periodo}</Text>
-            <Text style={styles.email}>Unidade: {item.unidade}</Text>
-
-            <TouchableOpacity
-              style={styles.editButton}
-              onPress={() => handleEditarMonitoramento(item)}
-              testID={`editarButton-${item.idmonitoramento}`}
-            >
-              <Text style={styles.editButtonText}>Editar</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.deleteButton}
-              onPress={() => {
-                setModalVisible(true);
-                setIdMonitoramentoRem(item.idmonitoramento);
-              }}
-              testID={`removerButton-${item.idmonitoramento}`}
-            >
-              <Text style={styles.deleteButtonText}>Remover</Text>
-            </TouchableOpacity>
-
-            {monitoramentoEditando?.idmonitoramento === item.idmonitoramento && (
-              <View style={styles.editForm} testID="editForm">
-                <Text style={{ fontWeight: 'bold', marginBottom: 8 }}>Editar Monitoramento</Text>
+          <View style={styles.listItem}>
+            {/* Se estiver editando esse monitoramento, mostrar formulário */}
+            {monitoramentoEditando?.idmonitoramento === item.idmonitoramento ? (
+              <View style={styles.editForm}>
+                <Text style={styles.label}>Período</Text>
                 <TextInput
                   style={styles.input}
                   value={periodoEdit}
                   onChangeText={setPeriodoEdit}
                   placeholder="Período"
-                  testID="periodoEditInput"
                 />
+
+                <Text style={styles.label}>Unidade</Text>
                 <TextInput
                   style={styles.input}
                   value={unidadeEdit}
                   onChangeText={setUnidadeEdit}
                   placeholder="Unidade"
-                  testID="unidadeEditInput"
                 />
-                <TouchableOpacity
-                  style={styles.saveButton}
-                  onPress={salvarEdicao}
-                  testID="salvarEdicaoButton"
-                >
-                  <Text style={styles.saveButtonText}>Salvar</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  onPress={() => setMonitoramentoEditando(null)}
-                  testID="cancelarEdicaoButton"
-                >
-                  <Text style={{ color: 'red', marginTop: 8 }}>Cancelar</Text>
-                </TouchableOpacity>
+
+                <View style={styles.buttonsRow}>
+                  <TouchableOpacity
+                    style={[styles.button, { backgroundColor: "green", flex: 1, marginRight: 5 }]}
+                    onPress={salvarEdicao}
+                  >
+                    <Text style={styles.buttonText}>Salvar</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.button, { backgroundColor: "gray", flex: 1, marginLeft: 5 }]}
+                    onPress={() => setMonitoramentoEditando(null)}
+                  >
+                    <Text style={styles.buttonText}>Cancelar</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
+            ) : (
+              <>
+                <Text style={styles.itemText}>{item.idreservatorio}</Text>
+                <Text style={styles.itemText}>{item.periodo}</Text>
+                <Text style={styles.itemText}>{item.unidade}</Text>
+                <View style={styles.iconGroup}>
+                  <Ionicons
+            name="eye-outline"
+            size={20}
+            style={styles.icon}
+            onPress={() =>
+              navigation.navigate("MonitoramentoDetalhes", { id: item.idmonitoramento })
+            }
+          />
+          <Ionicons
+            name="create-outline"
+            size={20}
+            style={styles.icon}
+            onPress={() => iniciarEdicao(item)}
+          />
+          <Ionicons
+            name="trash-outline"
+            size={20}
+            style={styles.icon}
+            onPress={() => {
+              setIdMonitoramentoRem(item.idmonitoramento);
+              setModalVisible(true);
+            }}
+          />
+                </View>
+              </>
             )}
           </View>
         )}
       />
+
+      {/* Modal confirmação exclusão */}
+      <Modal animationType="fade" transparent visible={modalVisible}>
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContent}>
+            <Text style={{ fontSize: 18, textAlign: "center" }}>
+              Você quer realmente excluir o registro?
+            </Text>
+            <View style={{ flexDirection: "row", marginTop: 20 }}>
+              <TouchableOpacity
+                style={[styles.modalButton, { backgroundColor: "#e53935" }]}
+                onPress={confirmarRemocao}
+              >
+                <Text style={styles.modalButtonText}>Excluir</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalButton, { backgroundColor: "#ccc" }]}
+                onPress={() => setModalVisible(false)}
+              >
+                <Text style={[styles.modalButtonText, { color: "#000" }]}>Cancelar</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
-};
+}
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
-  modalContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  modalContent: {
-    padding: 30,
-    backgroundColor: 'white',
-    alignItems: 'center',
-    borderRadius: 8,
+  container: { flex: 1, padding: 20, backgroundColor: "#E6F4F9" },
+  searchContainer: { flexDirection: "row", marginBottom: 20 },
+  searchInput: {
+    flex: 1,
+    backgroundColor: "#fff",
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderColor: "#ccc",
+    marginRight: 10,
+    padding: 8,
   },
+  createButton: {
+    backgroundColor: "#1AA3B5",
+    paddingHorizontal: 12,
+    justifyContent: "center",
+    borderRadius: 6,
+  },
+  createButtonText: { color: "#fff", fontWeight: "bold" },
+  listItem: {
+    flexDirection: "row",
+    backgroundColor: "#fff",
+    padding: 15,
+    borderRadius: 6,
+    marginBottom: 8,
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  itemText: { fontSize: 14, fontWeight: "600" },
+  iconGroup: { flexDirection: "row" },
+  icon: { marginLeft: 15, color: "#000" },
   button: {
-    color: '#1a73e8',
-    fontWeight: 'bold',
-    fontSize: 16,
-    marginTop: 12,
+    padding: 15,
+    borderRadius: 6,
+    alignItems: "center",
   },
-  item: { marginBottom: 12, padding: 12, backgroundColor: '#f0f0f0', borderRadius: 8 },
-  name: { fontWeight: 'bold', fontSize: 16 },
-  email: { color: '#555' },
-  editButton: {
-    marginTop: 8,
-    backgroundColor: '#1a73e8',
-    padding: 8,
-    borderRadius: 5,
-    alignSelf: 'flex-start',
+  buttonText: {
+    color: "#fff",
+    fontWeight: "bold",
   },
-  editButtonText: {
-    color: '#fff',
-    fontWeight: 'bold',
+  modalContainer: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
   },
-  deleteButton: {
-    marginTop: 8,
-    backgroundColor: '#e53935',
-    padding: 8,
-    borderRadius: 5,
-    alignSelf: 'flex-start',
-  },
-  deleteButtonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-  },
-  editForm: {
-    backgroundColor: '#fff',
-    padding: 16,
+  modalContent: {
+    backgroundColor: "#fff",
+    padding: 20,
     borderRadius: 8,
-    marginTop: 16,
+    width: "80%",
+  },
+  modalButton: {
+    flex: 1,
+    padding: 10,
+    borderRadius: 6,
+    marginHorizontal: 5,
+    alignItems: "center",
+  },
+  modalButtonText: { color: "#fff", fontWeight: "bold" },
+  label: {
+    fontWeight: "bold",
+    marginBottom: 5,
+    color: "#333",
   },
   input: {
+    backgroundColor: "#fff",
     borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 5,
-    padding: 8,
-    marginBottom: 8,
-  },
-  saveButton: {
-    backgroundColor: 'green',
-    padding: 10,
-    borderRadius: 5,
-    alignItems: 'center',
-  },
-  saveButtonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-  },
-  cadastroButton: {
-    backgroundColor: '#1a73e8',
-    padding: 12,
+    borderColor: "#ccc",
     borderRadius: 6,
-    marginBottom: 20,
-    alignItems: 'center',
+    padding: 10,
+    marginBottom: 15,
   },
-  cadastroButtonText: {
-    color: '#fff',
-    fontWeight: 'bold',
-    fontSize: 16,
+  editForm: {
+    backgroundColor: "#f9f9f9",
+    padding: 15,
+    borderRadius: 8,
+    marginTop: 10,
+    width: "100%",
+  },
+  buttonsRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
   },
 });
-
-export default ListaMonitoramento;
