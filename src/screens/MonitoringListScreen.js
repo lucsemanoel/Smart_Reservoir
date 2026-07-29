@@ -34,7 +34,7 @@ export default function ListaMonitoramento({ navigation }) {
       const response = await axios.post("http://localhost:3000/monitoramento/list");
       setMonitoramentos(response.data.res || []);
     } catch (e) {
-      Alert.alert("Erro", "Erro ao carregar monitoramentos: " + e.message);
+      Alert.alert("Erro", "Erro ao buscar monitoramentos: " + e.message);
     } finally {
       setLoading(false);
     }
@@ -116,11 +116,11 @@ export default function ListaMonitoramento({ navigation }) {
   };
 
   if (loading) {
-    return <ActivityIndicator size="large" style={{ marginTop: 20 }} />;
+    return <ActivityIndicator size="large" style={{ marginTop: 20 }} testID="loadingIndicator" />;
   }
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID="listaMonitoramentoContainer">
       {/* Barra de busca e botão criar */}
       <View style={styles.searchContainer}>
         <TextInput
@@ -128,10 +128,12 @@ export default function ListaMonitoramento({ navigation }) {
           value={search}
           onChangeText={setSearch}
           style={styles.searchInput}
+          testID="searchInput"
         />
         <TouchableOpacity
           style={styles.createButton}
           onPress={() => navigation.navigate("MonitoramentoCriar")}
+          testID="novoMonitoramentoButton"
         >
           <Text style={styles.createButtonText}>Criar novo</Text>
         </TouchableOpacity>
@@ -139,21 +141,23 @@ export default function ListaMonitoramento({ navigation }) {
 
       {/* Lista de monitoramentos */}
       <FlatList
+        testID="monitoramentosFlatList"
         data={monitoramentos.filter((m) =>
           m.periodo.toLowerCase().includes(search.toLowerCase())
         )}
         keyExtractor={(item) => item.idmonitoramento.toString()}
         renderItem={({ item }) => (
-          <View style={styles.listItem}>
+          <View style={styles.listItem} testID={`monitoramentoItem-${item.idmonitoramento}`}>
             {/* Se estiver editando esse monitoramento, mostrar formulário */}
             {monitoramentoEditando?.idmonitoramento === item.idmonitoramento ? (
-              <View style={styles.editForm}>
+              <View style={styles.editForm} testID="editForm">
                 <Text style={styles.label}>Período</Text>
                 <TextInput
                   style={styles.input}
                   value={periodoEdit}
                   onChangeText={setPeriodoEdit}
                   placeholder="Período"
+                  testID="periodoEditInput"
                 />
 
                 <Text style={styles.label}>Unidade</Text>
@@ -162,12 +166,14 @@ export default function ListaMonitoramento({ navigation }) {
                   value={unidadeEdit}
                   onChangeText={setUnidadeEdit}
                   placeholder="Unidade"
+                  testID="unidadeEditInput"
                 />
 
                 <View style={styles.buttonsRow}>
                   <TouchableOpacity
                     style={[styles.button, { backgroundColor: "green", flex: 1, marginRight: 5 }]}
                     onPress={salvarEdicao}
+                    testID="salvarEdicaoButton"
                   >
                     <Text style={styles.buttonText}>Salvar</Text>
                   </TouchableOpacity>
@@ -182,33 +188,36 @@ export default function ListaMonitoramento({ navigation }) {
               </View>
             ) : (
               <>
-                <Text style={styles.itemText}>{item.idreservatorio}</Text>
+                <Text style={styles.itemText}>{item.idmonitoramento}</Text>
                 <Text style={styles.itemText}>{item.periodo}</Text>
                 <Text style={styles.itemText}>{item.unidade}</Text>
                 <View style={styles.iconGroup}>
                   <Ionicons
-            name="eye-outline"
-            size={20}
-            style={styles.icon}
-            onPress={() =>
-              navigation.navigate("MonitoramentoDetalhes", { id: item.idmonitoramento })
-            }
-          />
-          <Ionicons
-            name="create-outline"
-            size={20}
-            style={styles.icon}
-            onPress={() => iniciarEdicao(item)}
-          />
-          <Ionicons
-            name="trash-outline"
-            size={20}
-            style={styles.icon}
-            onPress={() => {
-              setIdMonitoramentoRem(item.idmonitoramento);
-              setModalVisible(true);
-            }}
-          />
+                    name="eye-outline"
+                    size={20}
+                    style={styles.icon}
+                    onPress={() =>
+                      navigation.navigate("MonitoramentoDetalhes", { id: item.idmonitoramento })
+                    }
+                    testID={`viewIcon-${item.idmonitoramento}`}
+                  />
+                  <Ionicons
+                    name="create-outline"
+                    size={20}
+                    style={styles.icon}
+                    onPress={() => iniciarEdicao(item)}
+                    testID={`editarButton-${item.idmonitoramento}`}
+                  />
+                  <Ionicons
+                    name="trash-outline"
+                    size={20}
+                    style={styles.icon}
+                    onPress={() => {
+                      setIdMonitoramentoRem(item.idmonitoramento);
+                      setModalVisible(true);
+                    }}
+                    testID={`removerButton-${item.idmonitoramento}`}
+                  />
                 </View>
               </>
             )}
@@ -218,7 +227,7 @@ export default function ListaMonitoramento({ navigation }) {
 
       {/* Modal confirmação exclusão */}
       <Modal animationType="fade" transparent visible={modalVisible}>
-        <View style={styles.modalContainer}>
+        <View style={styles.modalContainer} testID="modalExclusao">
           <View style={styles.modalContent}>
             <Text style={{ fontSize: 18, textAlign: "center" }}>
               Você quer realmente excluir o registro?
@@ -227,12 +236,14 @@ export default function ListaMonitoramento({ navigation }) {
               <TouchableOpacity
                 style={[styles.modalButton, { backgroundColor: "#e53935" }]}
                 onPress={confirmarRemocao}
+                testID="confirmarExclusaoButton"
               >
                 <Text style={styles.modalButtonText}>Excluir</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[styles.modalButton, { backgroundColor: "#ccc" }]}
                 onPress={() => setModalVisible(false)}
+                testID="cancelarExclusaoButton"
               >
                 <Text style={[styles.modalButtonText, { color: "#000" }]}>Cancelar</Text>
               </TouchableOpacity>

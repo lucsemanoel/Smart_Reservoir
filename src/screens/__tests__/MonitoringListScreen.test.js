@@ -6,9 +6,12 @@ import { Alert } from 'react-native';
 
 // Mock do axios
 jest.mock('axios');
-jest.mock('@react-navigation/native', () => ({
-    useFocusEffect: jest.fn(),
-}));
+jest.mock('@react-navigation/native', () => {
+    const React = require('react');
+    return {
+        useFocusEffect: (callback) => React.useEffect(callback, []),
+    };
+});
 
 describe('ListaMonitoramento', () => {
     const mockNavigation = {
@@ -92,24 +95,24 @@ describe('ListaMonitoramento', () => {
             <ListaMonitoramento navigation={mockNavigation} />
         );
 
-        await waitFor(async () => {
-            const editarButton = await findByTestId('editarButton-1');
-            fireEvent.press(editarButton);
+        const editarButton = await findByTestId('editarButton-2');
+        fireEvent.press(editarButton);
 
+        await waitFor(() => {
             expect(getByTestId('editForm')).toBeTruthy();
+        });
 
-            const periodoInput = getByTestId('periodoEditInput');
-            fireEvent.changeText(periodoInput, '45');
+        const periodoInput = getByTestId('periodoEditInput');
+        fireEvent.changeText(periodoInput, '45');
 
-            const salvarButton = getByTestId('salvarEdicaoButton');
-            axios.post.mockResolvedValueOnce({
-                data: { num_erro: 0, msg: 'Monitoramento atualizado com sucesso!' }
-            });
-            fireEvent.press(salvarButton);
+        const salvarButton = getByTestId('salvarEdicaoButton');
+        axios.post.mockResolvedValueOnce({
+            data: { num_erro: 0, msg: 'Monitoramento atualizado com sucesso!' }
+        });
+        fireEvent.press(salvarButton);
 
-            await waitFor(() => {
-                expect(Alert.alert).toHaveBeenCalledWith('Sucesso', 'Monitoramento atualizado com sucesso!');
-            });
+        await waitFor(() => {
+            expect(Alert.alert).toHaveBeenCalledWith('Sucesso', 'Monitoramento atualizado com sucesso!');
         });
     });
 

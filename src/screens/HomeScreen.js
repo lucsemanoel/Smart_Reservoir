@@ -14,12 +14,12 @@ export default function HomeScreen() {
   const consumoData = [100, 75, 95, 25];
   const meses = ["Abr", "Mai", "Jun", "Jul"];
   // const [nivelPercentual, setNivelPercentual] = useState(0.5); // 0.5 = 50%
-  const { nivelPercentual } = useContext(ReservoirContext);
+  const { nivelPercentual = 0 } = useContext(ReservoirContext) || {};
 
 
   return (
     <ScrollView style={styles.container}>
-      <Image source={logo} style={styles.logo} resizeMode="contain" />
+      <Image source={logo} style={styles.logo} resizeMode="contain" testID="logo" />
 
       {/* Dropdown */}
       <View style={styles.pickerContainer}>

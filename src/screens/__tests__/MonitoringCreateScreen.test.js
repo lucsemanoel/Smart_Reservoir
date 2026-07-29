@@ -36,17 +36,16 @@ describe('CadastroMonitoramento', () => {
     });
 
     it('renderiza corretamente todos os elementos', () => {
-        const { getByTestId, getByText } = render(
+        const { getByTestId, getByText, getByPlaceholderText } = render(
             <CadastroMonitoramento navigation={mockNavigation} />
         );
 
-        expect(getByText('SMART RESERVOIR')).toBeTruthy();
-        expect(getByText('Cadastrar Monitoramento')).toBeTruthy();
-        expect(getByText('Reservatório:')).toBeTruthy();
+        expect(getByText('Reservatório')).toBeTruthy();
+        expect(getByText('Período')).toBeTruthy();
+        expect(getByText('Unidade')).toBeTruthy();
         expect(getByTestId('reservatorioInput')).toBeTruthy();
-        expect(getByText('Selecione o Período:')).toBeTruthy();
         expect(getByTestId('periodoInput')).toBeTruthy();
-        expect(getByText('Escolha a Unidade:')).toBeTruthy();
+        expect(getByTestId('unidadePicker')).toBeTruthy();
         expect(getByTestId('cadastrarButton')).toBeTruthy();
     });
 

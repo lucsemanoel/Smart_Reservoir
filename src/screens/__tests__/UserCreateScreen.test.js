@@ -1,44 +1,37 @@
 // src/views/__tests__/CadastroUsuario.test.js
 import React from 'react';
-import { render, fireEvent, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import CadastroUsuario from '../UserCreateScreen';
-import { Alert } from 'react-native';
 
-// Mock da navegação
 const mockNavigation = {
     goBack: jest.fn(),
 };
 
-// Mock do fetch
 global.fetch = jest.fn();
-
-// Mock do Alert
-jest.spyOn(Alert, 'alert');
 
 describe('CadastroUsuario', () => {
     beforeEach(() => {
+        jest.useFakeTimers();
         jest.clearAllMocks();
+    });
+    afterEach(() => {
+        jest.useRealTimers();
     });
 
     it('deve renderizar corretamente', () => {
-        const { getByTestId, getByText } = render(
+        const { getByTestId } = render(
             <CadastroUsuario navigation={mockNavigation} />
         );
 
-        // Verifica elementos principais
-        expect(getByTestId('titulo-app')).toBeTruthy();
-        expect(getByText('SMART RESERVOIR')).toBeTruthy();
-        expect(getByTestId('subtitulo-cadastro')).toBeTruthy();
-        expect(getByText('Cadastre-se')).toBeTruthy();
-
-        // Verifica inputs
-        expect(getByTestId('input-nome')).toBeTruthy();
-        expect(getByTestId('input-email')).toBeTruthy();
-        expect(getByTestId('input-cpf')).toBeTruthy();
-        expect(getByTestId('input-telefone')).toBeTruthy();
-        expect(getByTestId('input-senha')).toBeTruthy();
-        expect(getByTestId('botao-mostrar-senha')).toBeTruthy();
-        expect(getByTestId('botao-cadastrar')).toBeTruthy();
+        expect(getByTestId('usuarioCreateScreen')).toBeTruthy();
+        expect(getByTestId('formCard')).toBeTruthy();
+        expect(getByTestId('nomeInput')).toBeTruthy();
+        expect(getByTestId('emailInput')).toBeTruthy();
+        expect(getByTestId('cpfInput')).toBeTruthy();
+        expect(getByTestId('telefoneInput')).toBeTruthy();
+        expect(getByTestId('senhaInput')).toBeTruthy();
+        expect(getByTestId('toggleSenha')).toBeTruthy();
+        expect(getByTestId('cadastrarButton')).toBeTruthy();
     });
 
     it('deve alternar a visibilidade da senha', () => {
@@ -46,54 +39,49 @@ describe('CadastroUsuario', () => {
             <CadastroUsuario navigation={mockNavigation} />
         );
 
-        const botaoMostrarSenha = getByTestId('botao-mostrar-senha');
-        const inputSenha = getByTestId('input-senha');
+        const toggleSenha = getByTestId('toggleSenha');
+        const senhaInput = getByTestId('senhaInput');
 
-        // Verifica que a senha está oculta inicialmente
-        expect(inputSenha.props.secureTextEntry).toBe(true);
+        expect(senhaInput.props.secureTextEntry).toBe(true);
 
-        // Clica no botão para mostrar senha
-        fireEvent.press(botaoMostrarSenha);
-        expect(inputSenha.props.secureTextEntry).toBe(false);
+        fireEvent.press(toggleSenha);
+        expect(senhaInput.props.secureTextEntry).toBe(false);
 
-        // Clica novamente para ocultar senha
-        fireEvent.press(botaoMostrarSenha);
-        expect(inputSenha.props.secureTextEntry).toBe(true);
+        fireEvent.press(toggleSenha);
+        expect(senhaInput.props.secureTextEntry).toBe(true);
     });
 
-    it('deve mostrar alerta quando campos estiverem vazios', async () => {
-        const { getByTestId } = render(
+    it('deve mostrar mensagem de erro quando campos estiverem vazios', async () => {
+        const { getByTestId, getByText } = render(
             <CadastroUsuario navigation={mockNavigation} />
         );
 
-        const botaoCadastrar = getByTestId('botao-cadastrar');
-
-        fireEvent.press(botaoCadastrar);
+        fireEvent.press(getByTestId('cadastrarButton'));
 
         await waitFor(() => {
-            expect(Alert.alert).toHaveBeenCalledWith('Erro', 'Preencha todos os campos!');
+            expect(getByText('Erro: preencha todos os campos.')).toBeTruthy();
         });
     });
 
     it('deve chamar a API quando o formulário for válido', async () => {
         fetch.mockResolvedValueOnce({
             ok: true,
-            json: async () => ({ msg: 'Usuário cadastrado com sucesso' }),
+            json: async () => ({ msg: 'Usuário cadastrado com sucesso!' }),
         });
 
-        const { getByTestId } = render(
+        const { getByTestId, getByText } = render(
             <CadastroUsuario navigation={mockNavigation} />
         );
 
-        // Preenche os campos
-        fireEvent.changeText(getByTestId('input-nome'), 'João Silva');
-        fireEvent.changeText(getByTestId('input-email'), 'joao@teste.com');
-        fireEvent.changeText(getByTestId('input-cpf'), '12345678900');
-        fireEvent.changeText(getByTestId('input-telefone'), '61999999999');
-        fireEvent.changeText(getByTestId('input-senha'), 'senha123');
+        fireEvent.changeText(getByTestId('nomeInput'), 'João Silva');
+        fireEvent.changeText(getByTestId('emailInput'), 'joao@teste.com');
+        fireEvent.changeText(getByTestId('cpfInput'), '12345678900');
+        fireEvent.changeText(getByTestId('telefoneInput'), '61999999999');
+        fireEvent.changeText(getByTestId('senhaInput'), 'senha123');
 
-        // Clica no botão de cadastro
-        fireEvent.press(getByTestId('botao-cadastrar'));
+        act(() => {
+            fireEvent.press(getByTestId('cadastrarButton'));
+        });
 
         await waitFor(() => {
             expect(fetch).toHaveBeenCalledWith('http://localhost:3000/usuarios/signup', {
@@ -101,16 +89,20 @@ describe('CadastroUsuario', () => {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     nome: 'João Silva',
+                    email: 'joao@teste.com',
                     cpf: '12345678900',
                     telefone: '61999999999',
-                    email: 'joao@teste.com',
-                    password: 'senha123'
+                    password: 'senha123',
                 }),
             });
-
-            expect(Alert.alert).toHaveBeenCalledWith('Sucesso', 'Usuário cadastrado com sucesso');
-            expect(mockNavigation.goBack).toHaveBeenCalled();
+            expect(getByText('Usuário cadastrado com sucesso!')).toBeTruthy();
         });
+
+        act(() => {
+            jest.advanceTimersByTime(1800);
+        });
+
+        expect(mockNavigation.goBack).toHaveBeenCalled();
     });
 
     it('deve mostrar erro quando a API falhar', async () => {
@@ -119,22 +111,20 @@ describe('CadastroUsuario', () => {
             json: async () => ({ msg_erro: 'CPF já cadastrado' }),
         });
 
-        const { getByTestId } = render(
+        const { getByTestId, getByText } = render(
             <CadastroUsuario navigation={mockNavigation} />
         );
 
-        // Preenche os campos
-        fireEvent.changeText(getByTestId('input-nome'), 'João Silva');
-        fireEvent.changeText(getByTestId('input-email'), 'joao@teste.com');
-        fireEvent.changeText(getByTestId('input-cpf'), '12345678900');
-        fireEvent.changeText(getByTestId('input-telefone'), '61999999999');
-        fireEvent.changeText(getByTestId('input-senha'), 'senha123');
+        fireEvent.changeText(getByTestId('nomeInput'), 'João Silva');
+        fireEvent.changeText(getByTestId('emailInput'), 'joao@teste.com');
+        fireEvent.changeText(getByTestId('cpfInput'), '12345678900');
+        fireEvent.changeText(getByTestId('telefoneInput'), '61999999999');
+        fireEvent.changeText(getByTestId('senhaInput'), 'senha123');
 
-        // Clica no botão de cadastro
-        fireEvent.press(getByTestId('botao-cadastrar'));
+        fireEvent.press(getByTestId('cadastrarButton'));
 
         await waitFor(() => {
-            expect(Alert.alert).toHaveBeenCalledWith('Erro', 'CPF já cadastrado');
+            expect(getByText('Erro: CPF já cadastrado')).toBeTruthy();
         });
     });
 });

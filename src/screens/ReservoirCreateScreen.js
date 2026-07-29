@@ -56,14 +56,15 @@ export default function CadastroReservatorio({ navigation }) {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.card}>
+    <ScrollView contentContainerStyle={styles.container} testID="container">
+      <View style={styles.card} testID="formCard">
         <Text style={styles.label}>Nome do reservatório</Text>
         <TextInput
           style={styles.input}
           value={nome}
           onChangeText={setNome}
           placeholder="Nome"
+          testID="nomeInput"
         />
 
         <Text style={styles.label}>Localização</Text>
@@ -73,6 +74,7 @@ export default function CadastroReservatorio({ navigation }) {
           onChangeText={setLocalizacao}
           placeholder="Localização"
           multiline
+          testID="localizacaoInput"
         />
 
         <Text style={styles.label}>Tipo de reservatório</Text>
@@ -81,6 +83,7 @@ export default function CadastroReservatorio({ navigation }) {
           value={tipo}
           onChangeText={setTipo}
           placeholder="Tipo"
+          testID="tipoInput"
         />
 
         <Text
@@ -99,6 +102,7 @@ export default function CadastroReservatorio({ navigation }) {
           onChangeText={setAltura}
           placeholder="Altura (cm)"
           keyboardType="numeric"
+          testID="capacidadeInput"
         />
 
         <Text style={styles.label}>Profundidade</Text>
@@ -123,6 +127,7 @@ export default function CadastroReservatorio({ navigation }) {
           style={[styles.button, loading && { backgroundColor: "#999" }]}
           onPress={handleCadastro}
           disabled={loading}
+          testID="cadastrarButton"
         >
           {loading ? (
             <ActivityIndicator color="#fff" />

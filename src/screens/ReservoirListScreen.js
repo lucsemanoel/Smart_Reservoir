@@ -138,7 +138,7 @@ export default function ListaReservatorios({ navigation }) {
   }
 
   return (
-    <View style={styles.container}>
+    <View style={styles.container} testID="reservoir-list-screen">
       {/* Barra de busca e botão criar */}
       <View style={styles.searchContainer}>
         <TextInput
@@ -146,10 +146,12 @@ export default function ListaReservatorios({ navigation }) {
           value={search}
           onChangeText={setSearch}
           style={styles.searchInput}
+          testID="search-input"
         />
         <TouchableOpacity
           style={styles.createButton}
           onPress={() => navigation.navigate("ReservatórioCriar")}
+          testID="create-button"
         >
           <Text style={styles.createButtonText}>Criar novo</Text>
         </TouchableOpacity>
@@ -157,12 +159,13 @@ export default function ListaReservatorios({ navigation }) {
 
       {/* Lista de reservatórios */}
       <FlatList
+        testID="reservoirs-list"
         data={reservatorios.filter((r) =>
           r.nome.toLowerCase().includes(search.toLowerCase())
         )}
         keyExtractor={(item) => item.idreservatorio.toString()}
         renderItem={({ item }) => (
-          <View style={styles.listItem}>
+          <View style={styles.listItem} testID={`reservoir-item-${item.idreservatorio}`}>
             {reservatorioEditando?.idreservatorio === item.idreservatorio ? (
               <View style={styles.editForm}>
                 <Text style={styles.label}>Nome</Text>
@@ -229,19 +232,23 @@ export default function ListaReservatorios({ navigation }) {
               </View>
             ) : (
               <>
-                <Text style={styles.itemText}>{item.nome}</Text>
+                <Text style={styles.itemText} testID={`reservoir-name-${item.idreservatorio}`}>
+                  {item.nome}
+                </Text>
                 <View style={styles.iconGroup}>
                   <Ionicons
                     name="eye-outline"
                     size={20}
                     style={styles.icon}
                     onPress={() => navigation.navigate("ReservatórioDetalhes", { id: item.idreservatorio })}
+                    testID={`view-icon-${item.idreservatorio}`}
                   />
                   <Ionicons
                     name="create-outline"
                     size={20}
                     style={styles.icon}
                     onPress={() => iniciarEdicao(item)}
+                    testID={`edit-icon-${item.idreservatorio}`}
                   />
                   <Ionicons
                     name="trash-outline"
@@ -251,6 +258,7 @@ export default function ListaReservatorios({ navigation }) {
                       setIdReservatorioRem(item.idreservatorio);
                       setModalVisible(true);
                     }}
+                    testID={`delete-icon-${item.idreservatorio}`}
                   />
                 </View>
               </>
