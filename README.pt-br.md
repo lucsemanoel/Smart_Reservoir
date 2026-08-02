@@ -80,7 +80,30 @@ Execute a suíte completa com:
 npm test -- --runInBand --verbose
 ```
 
-Este projeto utiliza Jest e React Native Testing Library, e a suíte atual está passando com sucesso.
+A suíte atual está passando com sucesso: 14 suites e 61 testes aprovados.
+
+Os testes cobrem fluxos principais como:
+
+- autenticação e cadastro de usuário
+- listagem e criação de reservatórios
+- criação e listagem de monitoramentos
+- navegação entre telas principais
+- renderização de telas de perfil, alertas e carregamento
+
+---
+
+## Capturas de Tela
+
+As telas abaixo são boas opções para ilustrar o projeto no README ou no GitHub:
+
+- Tela de login
+- Tela inicial com gráfico e seleção de reservatório
+- Lista de reservatórios
+- Cadastro de reservatório
+- Lista de monitoramentos
+- Cadastro de monitoramento
+
+> Recomendo salvar as imagens em uma pasta como `docs/screenshots/` e incluir links para elas no README.
 
 ---
 

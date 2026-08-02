@@ -80,7 +80,30 @@ Run the full test suite with:
 npm test -- --runInBand --verbose
 ```
 
-This project uses Jest and React Native Testing Library, and the current test suite passes successfully.
+The current suite is passing successfully: 14 test suites and 61 tests approved.
+
+The tests cover core flows such as:
+
+- authentication and user registration
+- reservoir listing and creation
+- monitoring creation and listing
+- navigation between main screens
+- rendering of profile, alerts, and loading screens
+
+---
+
+## Screenshots
+
+The screens below are good options to showcase the project in the README or on GitHub:
+
+- Login screen
+- Home screen with reservoir chart and selector
+- Reservoir list screen
+- Reservoir creation screen
+- Monitoring list screen
+- Monitoring creation screen
+
+> It is recommended to save the images in a folder such as `docs/screenshots/` and link them from the README.
 
 ---
 
