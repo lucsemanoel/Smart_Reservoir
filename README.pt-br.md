@@ -71,17 +71,17 @@ O app consome um backend REST (padrão `http://localhost:3000`) e um broker MQTT
 **Dashboard (Início)**
 ![Dashboard](docs/screenshots/home.png)
 
-**Detalhes do Reservatório (Monitoramento em Tempo Real)**
-![Detalhes do Reservatório](docs/screenshots/reservoir-detail.png)
-
-**Lista de Reservatórios**
-![Lista de Reservatórios](docs/screenshots/reservoir-list.png)
-
 **Alertas**
 ![Alertas](docs/screenshots/alerts.png)
 
 **Perfil**
 ![Perfil](docs/screenshots/profile.png)
+
+**Sobre**
+![Sobre](docs/screenshots/about.png)
+
+**Suporte**
+![Suporte](docs/screenshots/support.png)
 
 ---
 
@@ -91,6 +91,8 @@ O app consome um backend REST (padrão `http://localhost:3000`) e um broker MQTT
 ├── assets/
 │   ├── logo.png
 │   └── avatar.png
+├── docs/
+│   └── screenshots/           # Screenshots do README
 ├── src/
 │   └── screens/
 │       ├── LoadingScreen.js          # Animação de splash/loading

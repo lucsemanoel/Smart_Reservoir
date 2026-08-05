@@ -66,22 +66,22 @@ The app consumes a REST backend (default `http://localhost:3000`) and an MQTT br
 ## Screenshots
 
 **Login**
-![Login](docs/screenshots/login.jpg)
+![Login](docs/screenshots/login.png)
 
 **Home Dashboard**
-![Home Dashboard](docs/screenshots/home.jpg)
+![Home Dashboard](docs/screenshots/home.png)
 
 **Alerts**
-![Alerts](docs/screenshots/alerts.jpg)
+![Alerts](docs/screenshots/alerts.png)
 
 **Profile**
-![Profile](docs/screenshots/profile.jpg)
+![Profile](docs/screenshots/profile.png)
 
 **About**
-![About](docs/screenshots/about.jpg)
+![About](docs/screenshots/about.png)
 
 **Support**
-![Support](docs/screenshots/support.jpg)
+![Support](docs/screenshots/support.png)
 
 ---
 
@@ -91,6 +91,8 @@ The app consumes a REST backend (default `http://localhost:3000`) and an MQTT br
 ├── assets/
 │   ├── logo.png
 │   └── avatar.png
+├── docs/
+│   └── screenshots/           # README screenshots
 ├── src/
 │   └── screens/
 │       ├── LoadingScreen.js          # Splash/loading animation
