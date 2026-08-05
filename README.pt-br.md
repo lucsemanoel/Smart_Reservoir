@@ -1,129 +1,187 @@
 # Smart Reservoir
 
-O Smart Reservoir é um aplicativo mobile pensado para tornar o monitoramento e a gestão de reservatórios inteligentes mais simples, visual e prático. O projeto foi desenvolvido com React Native e Expo para oferecer uma experiência intuitiva a quem precisa acompanhar informações de reservatórios, alertas e atividades de monitoramento de forma clara.
+Aplicativo mobile construído com React Native (Expo) para gerenciamento e monitoramento de reservatórios de água em tempo real, com integração IoT via MQTT, dashboards de nível/consumo e CRUD completo para reservatórios, usuários e agendamentos de monitoramento.
 
-Este projeto foi criado como uma iniciativa pessoal, com foco em usabilidade, organização e uma interface moderna para aplicações mobile.
-
-Para uma apresentação mais clara e acolhedora, este projeto também pode ser compartilhado com pessoas como Clara Avelino, Damaris Tavares e Júlia Galvão, que desejam entender melhor a estrutura, o objetivo e o fluxo de execução da aplicação.
+O app é estruturado com navegação em Drawer + Bottom Tabs (React Navigation), e utiliza um `ReservoirContext` compartilhado que propaga o nível de água em tempo real (lido via broker MQTT) para qualquer tela que precise dele (por exemplo, o dashboard da Home).
 
 ---
 
 ## Funcionalidades
 
-| Funcionalidade          | Descrição                                                         |
-| ----------------------- | ----------------------------------------------------------------- |
-| Autenticação            | Telas de login e cadastro para controle de acesso                 |
-| Gestão de Reservatórios | Criação, listagem e visualização de informações dos reservatórios |
-| Monitoramento           | Cadastro e acompanhamento de atividades de monitoramento          |
-| Alertas                 | Fluxo visual para telas relacionadas a alertas e status           |
-| Suporte                 | Tela dedicada para assistência ao usuário                         |
-| Interface responsiva    | Interface moderna pensada para telas mobile                       |
+| Funcionalidade               | Descrição                                                                                                 |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Autenticação                 | Telas de login e cadastro com opção de exibir/ocultar senha                                               |
+| Dashboard (Início)           | Indicador circular de nível de água e gráfico de barras de consumo mensal                                 |
+| Monitoramento em Tempo Real  | Nível de água e altura do tanque via MQTT (Paho), com gráfico de linha histórico (Victory)                |
+| Gestão de Reservatórios      | Cadastrar, listar, editar (inline) e excluir reservatórios, com dimensões (altura, largura, profundidade) |
+| Agendamento de Monitoramento | Configurar intervalo de leitura por reservatório (período + unidade: dias, horas, minutos, segundos)      |
+| Gestão de Usuários           | Cadastrar, listar, editar (inline) e excluir usuários do sistema                                          |
+| Alertas                      | Lista de notificações de mudança de nível com status lido/não lido                                        |
+| Perfil                       | Visualização e edição de dados pessoais, com avatar editável                                              |
+| Sobre & Suporte              | Telas informativas estáticas com visão geral do app e canais de contato (WhatsApp, telefone, e-mail)      |
+
+---
+
+## Endpoints do Backend
+
+O app consome um backend REST (padrão `http://localhost:3000`) e um broker MQTT para os dados em tempo real.
+
+**Reservatórios**
+
+| Método | Endpoint                | Descrição                     |
+| ------ | ----------------------- | ----------------------------- |
+| POST   | `/reservatorios/signup` | Cadastra um novo reservatório |
+| POST   | `/reservatorios/list`   | Lista todos os reservatórios  |
+| POST   | `/reservatorios/update` | Atualiza um reservatório      |
+| POST   | `/reservatorios/rem`    | Remove um reservatório        |
+
+**Usuários**
+
+| Método | Endpoint           | Descrição                |
+| ------ | ------------------ | ------------------------ |
+| POST   | `/usuarios/signup` | Cadastra um novo usuário |
+| POST   | `/usuarios/list`   | Lista todos os usuários  |
+| POST   | `/usuarios/update` | Atualiza um usuário      |
+| POST   | `/usuarios/rem`    | Remove um usuário        |
+
+**Monitoramento**
+
+| Método | Endpoint                | Descrição                                |
+| ------ | ----------------------- | ---------------------------------------- |
+| POST   | `/monitoramento/signup` | Cadastra um agendamento de monitoramento |
+| POST   | `/monitoramento/list`   | Lista todos os agendamentos              |
+| POST   | `/monitoramento/update` | Atualiza um agendamento                  |
+| POST   | `/monitoramento/rem`    | Remove um agendamento                    |
+
+**MQTT (tempo real)**
+
+| Broker                | Tópico                  | Descrição                                       |
+| --------------------- | ----------------------- | ----------------------------------------------- |
+| `broker.emqx.io:8083` | `caixa_dagua/nivel`     | Nível de água atual (%)                         |
+| `broker.emqx.io:8083` | `caixa_dagua/altura_cm` | Altura de água atual (cm)                       |
+| `broker.emqx.io:8083` | `caixa_dagua/dimensoes` | Envia as dimensões do tanque para o dispositivo |
+
+---
+
+## Screenshots
+
+**Login**
+![Login](docs/screenshots/login.png)
+
+**Dashboard (Início)**
+![Dashboard](docs/screenshots/home.png)
+
+**Detalhes do Reservatório (Monitoramento em Tempo Real)**
+![Detalhes do Reservatório](docs/screenshots/reservoir-detail.png)
+
+**Lista de Reservatórios**
+![Lista de Reservatórios](docs/screenshots/reservoir-list.png)
+
+**Alertas**
+![Alertas](docs/screenshots/alerts.png)
+
+**Perfil**
+![Perfil](docs/screenshots/profile.png)
 
 ---
 
 ## Estrutura do Projeto
 
 ```
-Smart_Reservoir/
-├── App.js                  # Entrada principal da aplicação
-├── app.json                # Configuração do projeto Expo
-├── index.js                # Inicialização do app
-├── package.json            # Dependências e scripts do projeto
-├── requirements.txt        # Lista de dependências do projeto
+├── assets/
+│   ├── logo.png
+│   └── avatar.png
 ├── src/
-│   ├── assets/             # Imagens e arquivos estáticos
-│   └── screens/            # Telas e providers de contexto
+│   └── screens/
+│       ├── LoadingScreen.js          # Animação de splash/loading
+│       ├── LoginScreen.js
+│       ├── RegisterScreen.js
+│       ├── MainDrawer.js             # Navegador Drawer (raiz após login)
+│       ├── MainTabs.js               # Bottom tabs (Início / Perfil)
+│       ├── HomeScreen.js             # Dashboard: indicador + gráfico de consumo
+│       ├── PerfilScreen.js           # Perfil do usuário
+│       ├── AboutScreen.js
+│       ├── SupportScreen.js
+│       ├── AlertsScreen.js
+│       ├── ReservoirContext.js       # Context global para nível de água em tempo real
+│       ├── ReservoirListScreen.js
+│       ├── ReservoirCreateScreen.js
+│       ├── ReservoirDetailScreen.js  # MQTT em tempo real + gráfico histórico
+│       ├── UserListScreen.js
+│       ├── UserCreateScreen.js
+│       ├── MonitoringListScreen.js
+│       └── MonitoringCreateScreen.js
+├── App.js                            # Raiz de navegação (Stack: Loading/Login/Register/Drawer)
+└── package.json
 ```
 
 ---
 
 ## Tecnologias
 
+**Core**
+
 - React Native
 - Expo
-- React Navigation
-- Axios
-- MQTT (Paho)
-- Victory Charts
-- React Native SVG
-- Jest + React Native Testing Library
+- React Navigation (Native Stack, Drawer, Bottom Tabs)
+
+**UI & Ícones**
+
+- Expo Vector Icons / react-native-vector-icons
+- @react-native-picker/picker
+
+**Visualização de Dados**
+
+- Victory (VictoryChart, VictoryLine, VictoryAxis) — histórico de altura da água
+- react-native-svg-charts — indicador de progresso e gráfico de barras
+
+**Tempo Real / IoT**
+
+- Paho MQTT (`paho-mqtt`) — inscrito nos tópicos de sensores do reservatório em um broker público EMQX
+
+**Rede**
+
+- Axios / Fetch — comunicação com o backend REST
 
 ---
 
 ## Como Executar
 
-1. Instale as dependências
+**1. Clonar o repositório**
+
+```bash
+git clone <repository-url>
+cd smart-reservoir
+```
+
+**2. Instalar as dependências**
 
 ```bash
 npm install
 ```
 
-2. Inicie o aplicativo
+**3. Iniciar o servidor de desenvolvimento do Expo**
 
 ```bash
-npm start
+npx expo start
 ```
 
-3. Abra no dispositivo ou emulador
+**4. Executar em um dispositivo ou emulador**
 
-- Android: `npm run android`
-- iOS: `npm run ios`
-- Web: `npm run web`
+- Escaneie o QR code com o app Expo Go (Android/iOS), ou
+- Pressione `a` para o emulador Android / `i` para o simulador iOS
 
----
-
-## Testes
-
-Execute a suíte completa com:
-
-```bash
-npm test -- --runInBand --verbose
-```
-
-A suíte atual está passando com sucesso: 14 suites e 61 testes aprovados.
-
-Os testes cobrem fluxos principais como:
-
-- autenticação e cadastro de usuário
-- listagem e criação de reservatórios
-- criação e listagem de monitoramentos
-- navegação entre telas principais
-- renderização de telas de perfil, alertas e carregamento
+> O app espera um backend REST rodando em `http://localhost:3000` (endpoints de reservatórios, usuários e monitoramento) e se conecta ao broker MQTT público `broker.emqx.io` para os dados de reservatório em tempo real.
 
 ---
 
-## Capturas de Tela
+## Autores
 
-As telas abaixo são boas opções para ilustrar o projeto no README ou no GitHub:
-
-- Tela de login
-- Tela inicial com gráfico e seleção de reservatório
-- Lista de reservatórios
-- Cadastro de reservatório
-- Lista de monitoramentos
-- Cadastro de monitoramento
-
-> Recomendo salvar as imagens em uma pasta como `docs/screenshots/` e incluir links para elas no README.
-
----
-
-## Observações
-
-Este projeto utiliza Expo e React Navigation para oferecer uma experiência completa de monitoramento de reservatórios. Ele representa um bom exemplo de como uma interface simples pode apoiar tarefas técnicas de gestão com clareza e eficiência.
-
----
-
-## Colaboradores
-
-Este projeto foi desenvolvido com a colaboração de:
-
-- Lucas Emanoel da Silva Freitas ([LinkedIn](https://www.linkedin.com/in/lucas-emanoel-38a440238/))
+- [Lucas Emanoel da Silva Freitas](https://www.linkedin.com/in/lucas-emanoel-38a440238/)
 - Clara Avelino
 - Damaris Tavares
 - Júlia Galvão
 
 ---
 
-## Equipe do Projeto
-
-Este projeto reflete um esforço colaborativo voltado para aprendizado, planejamento e construção de uma solução mobile prática.
+[Read in English](README.md)

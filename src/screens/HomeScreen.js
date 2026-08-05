@@ -1,12 +1,11 @@
 import { useContext } from "react";
 import { ReservoirContext } from "./ReservoirContext";
 import React, { useState } from "react";
-import { View, Text, StyleSheet, Image } from "react-native";
+import { View, Text, StyleSheet, Image, ScrollView } from "react-native";
 import { Picker } from "@react-native-picker/picker";
 import { ProgressCircle } from "react-native-svg-charts";
 import { BarChart, Grid, XAxis } from "react-native-svg-charts";
 import logo from "../assets/logo.png";
-import { ScrollView } from "react-native-web";
 
 export default function HomeScreen() {
   const [selectedReservoir, setSelectedReservoir] =
@@ -16,10 +15,14 @@ export default function HomeScreen() {
   // const [nivelPercentual, setNivelPercentual] = useState(0.5); // 0.5 = 50%
   const { nivelPercentual = 0 } = useContext(ReservoirContext) || {};
 
-
   return (
     <ScrollView style={styles.container}>
-      <Image source={logo} style={styles.logo} resizeMode="contain" testID="logo" />
+      <Image
+        source={logo}
+        style={styles.logo}
+        resizeMode="contain"
+        testID="logo"
+      />
 
       {/* Dropdown */}
       <View style={styles.pickerContainer}>
