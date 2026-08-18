@@ -66,22 +66,22 @@ The app consumes a REST backend (default `http://localhost:3000`) and an MQTT br
 ## Screenshots
 
 **Login**
-![Login](docs/screenshots/login.png)
+![Login](docs/screenshots/login.jpg)
 
 **Home Dashboard**
-![Home Dashboard](docs/screenshots/home.png)
+![Home Dashboard](docs/screenshots/home.jpg)
 
 **Alerts**
-![Alerts](docs/screenshots/alerts.png)
+![Alerts](docs/screenshots/alerts.jpg)
 
 **Profile**
-![Profile](docs/screenshots/profile.png)
+![Profile](docs/screenshots/profile.jpg)
 
 **About**
-![About](docs/screenshots/about.png)
+![About](docs/screenshots/about.jpg)
 
 **Support**
-![Support](docs/screenshots/support.png)
+![Support](docs/screenshots/support.jpg)
 
 ---
 
