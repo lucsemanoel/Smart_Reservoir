@@ -66,22 +66,22 @@ O app consome um backend REST (padrão `http://localhost:3000`) e um broker MQTT
 ## Screenshots
 
 **Login**
-![Login](docs/screenshots/login.png)
+![Login](docs/screenshots/login.jpg)
 
 **Dashboard (Início)**
-![Dashboard](docs/screenshots/home.png)
+![Dashboard](docs/screenshots/home.jpg)
 
 **Alertas**
-![Alertas](docs/screenshots/alerts.png)
+![Alertas](docs/screenshots/alerts.jpg)
 
 **Perfil**
-![Perfil](docs/screenshots/profile.png)
+![Perfil](docs/screenshots/profile.jpg)
 
 **Sobre**
-![Sobre](docs/screenshots/about.png)
+![Sobre](docs/screenshots/about.jpg)
 
 **Suporte**
-![Suporte](docs/screenshots/support.png)
+![Suporte](docs/screenshots/support.jpg)
 
 ---
 
