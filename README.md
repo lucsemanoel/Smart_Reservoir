@@ -1,8 +1,12 @@
 # Smart Reservoir
 
-Mobile application built with React Native (Expo) for managing and monitoring water reservoirs in real time, featuring IoT integration via MQTT, level/consumption dashboards, and full CRUD management for reservoirs, users, and monitoring schedules.
+App built with React Native (Expo) to manage and monitor water reservoirs, with live readings from an IoT sensor over MQTT and full CRUD for reservoirs, users and monitoring schedules.
+
+Capstone project of the Technology Degree in Internet Systems at IFRN, graded 100 and validated with 61 test cases.
 
 The app is structured around a Drawer + Bottom Tabs navigation (React Navigation), with a shared `ReservoirContext` that propagates the live water level read from the MQTT broker to any screen that needs it (e.g. the Home dashboard).
+
+> The interface is in Brazilian Portuguese.
 
 ---
 
@@ -10,21 +14,21 @@ The app is structured around a Drawer + Bottom Tabs navigation (React Navigation
 
 | Feature              | Description                                                                                     |
 | -------------------- | ----------------------------------------------------------------------------------------------- |
-| Authentication       | Login and registration screens with password visibility toggle                                  |
-| Home Dashboard       | Water level progress gauge and monthly consumption bar chart                                    |
-| Real-Time Monitoring | Live water level and tank height streamed via MQTT (Paho), with historical line chart (Victory) |
+| Login & Registration | Screens with password visibility toggle (interface only)                                        |
+| Home Dashboard       | Live water level gauge and consumption bar chart (sample data)                                  |
+| Real-Time Monitoring | Live water level and height over MQTT (Paho), with a line chart of the last readings (Victory)  |
 | Reservoir Management | Create, list, edit (inline), and delete reservoirs, with dimensions (height, width, depth)      |
 | Monitoring Schedules | Configure reading intervals per reservoir (period + unit: days, hours, minutes, seconds)        |
 | User Management      | Create, list, edit (inline), and delete system users                                            |
-| Alerts               | List of water level change notifications with read/unread status                                |
-| Profile              | View and edit personal data, with editable avatar                                               |
+| Alerts               | List of water level changes with read/unread status (sample data)                               |
+| Profile              | Personal data and avatar (sample data)                                                          |
 | About & Support      | Static informational screens with app overview and contact channels (WhatsApp, phone, e-mail)   |
 
 ---
 
 ## Backend Endpoints
 
-The app consumes a REST backend (default `http://localhost:3000`) and an MQTT broker for real-time data.
+The app talks to a REST backend at `http://localhost:3000` and to an MQTT broker for real-time data. The backend is not part of this repository.
 
 **Reservoirs**
 
@@ -65,36 +69,25 @@ The app consumes a REST backend (default `http://localhost:3000`) and an MQTT br
 
 ## Screenshots
 
-**Login**
-![Login](docs/screenshots/login.jpg)
+| Login | Home dashboard | Alerts |
+| --- | --- | --- |
+| ![Login](docs/screenshots/login.jpg) | ![Home dashboard](docs/screenshots/home.jpg) | ![Alerts](docs/screenshots/alerts.jpg) |
 
-**Home Dashboard**
-![Home Dashboard](docs/screenshots/home.jpg)
-
-**Alerts**
-![Alerts](docs/screenshots/alerts.jpg)
-
-**Profile**
-![Profile](docs/screenshots/profile.jpg)
-
-**About**
-![About](docs/screenshots/about.jpg)
-
-**Support**
-![Support](docs/screenshots/support.jpg)
+| Profile | About | Support |
+| --- | --- | --- |
+| ![Profile](docs/screenshots/profile.jpg) | ![About](docs/screenshots/about.jpg) | ![Support](docs/screenshots/support.jpg) |
 
 ---
 
 ## Project Structure
 
 ```
-├── assets/
-│   ├── logo.png
-│   └── avatar.png
 ├── docs/
 │   └── screenshots/           # README screenshots
 ├── src/
+│   ├── assets/                       # Logo and avatar
 │   └── screens/
+│       ├── __tests__/                # Tests for each screen
 │       ├── LoadingScreen.js          # Splash/loading animation
 │       ├── LoginScreen.js
 │       ├── RegisterScreen.js
@@ -123,8 +116,8 @@ The app consumes a REST backend (default `http://localhost:3000`) and an MQTT br
 
 **Core**
 
-- React Native
-- Expo
+- React Native 0.81
+- Expo SDK 54
 - React Navigation (Native Stack, Drawer, Bottom Tabs)
 
 **UI & Icons**
@@ -145,6 +138,11 @@ The app consumes a REST backend (default `http://localhost:3000`) and an MQTT br
 
 - Axios / Fetch — communication with the REST backend
 
+**Testing**
+
+- Jest
+- React Native Testing Library
+
 ---
 
 ## How to Run
@@ -152,15 +150,17 @@ The app consumes a REST backend (default `http://localhost:3000`) and an MQTT br
 **1. Clone the repository**
 
 ```bash
-git clone <repository-url>
-cd smart-reservoir
+git clone https://github.com/lucsemanoel/Smart_Reservoir.git
+cd Smart_Reservoir
 ```
 
 **2. Install dependencies**
 
 ```bash
-npm install
+npm install --legacy-peer-deps
 ```
+
+The option is needed because `react-native-svg-charts` asks for an older version of `react-native-svg`.
 
 **3. Start the Expo development server**
 
@@ -171,9 +171,27 @@ npx expo start
 **4. Run on a device or emulator**
 
 - Scan the QR code with the Expo Go app (Android/iOS), or
-- Press `a` for Android emulator / `i` for iOS simulator
+- Press `a` for Android emulator / `i` for iOS simulator / `w` for the browser
 
-> The app expects a REST backend running at `http://localhost:3000` (reservoirs, users, and monitoring endpoints) and connects to the public MQTT broker `broker.emqx.io` for real-time reservoir data.
+> The reservoir, user and monitoring lists depend on the REST backend. On a physical phone, `localhost` is the phone itself: replace the address in the files under `src/screens/` with the IP of the computer running the backend.
+
+---
+
+## Tests
+
+```bash
+npm test
+```
+
+There are 61 tests in 14 files, covering the screens: what is rendered, form validation, navigation, and backend responses, which are simulated.
+
+---
+
+## Known Limitations
+
+- **Login:** the login and registration screens do not check or save anything yet; the login button opens the app directly.
+- **Sample data:** the consumption chart, alerts and profile show fixed values.
+- **MQTT:** the broker is public and unencrypted, so anyone can read or publish to the topics. Use a private broker for real reservoirs.
 
 ---
 

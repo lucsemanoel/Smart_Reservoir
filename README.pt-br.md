@@ -1,6 +1,8 @@
 # Smart Reservoir
 
-Aplicativo mobile construído com React Native (Expo) para gerenciamento e monitoramento de reservatórios de água em tempo real, com integração IoT via MQTT, dashboards de nível/consumo e CRUD completo para reservatórios, usuários e agendamentos de monitoramento.
+Aplicativo feito com React Native (Expo) para gerenciar e monitorar reservatórios de água, com leituras em tempo real de um sensor IoT via MQTT e CRUD completo de reservatórios, usuários e agendamentos de monitoramento.
+
+Trabalho de conclusão do curso de Tecnologia em Sistemas para Internet do IFRN, com nota 100 e validado com 61 casos de teste.
 
 O app é estruturado com navegação em Drawer + Bottom Tabs (React Navigation), e utiliza um `ReservoirContext` compartilhado que propaga o nível de água em tempo real (lido via broker MQTT) para qualquer tela que precise dele (por exemplo, o dashboard da Home).
 
@@ -10,21 +12,21 @@ O app é estruturado com navegação em Drawer + Bottom Tabs (React Navigation),
 
 | Funcionalidade               | Descrição                                                                                                 |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Autenticação                 | Telas de login e cadastro com opção de exibir/ocultar senha                                               |
-| Dashboard (Início)           | Indicador circular de nível de água e gráfico de barras de consumo mensal                                 |
-| Monitoramento em Tempo Real  | Nível de água e altura do tanque via MQTT (Paho), com gráfico de linha histórico (Victory)                |
+| Login e Cadastro             | Telas com opção de exibir/ocultar senha (só a interface)                                                  |
+| Dashboard (Início)           | Indicador do nível de água em tempo real e gráfico de barras de consumo (dados de exemplo)                |
+| Monitoramento em Tempo Real  | Nível e altura da água via MQTT (Paho), com gráfico de linha das últimas leituras (Victory)               |
 | Gestão de Reservatórios      | Cadastrar, listar, editar (inline) e excluir reservatórios, com dimensões (altura, largura, profundidade) |
 | Agendamento de Monitoramento | Configurar intervalo de leitura por reservatório (período + unidade: dias, horas, minutos, segundos)      |
 | Gestão de Usuários           | Cadastrar, listar, editar (inline) e excluir usuários do sistema                                          |
-| Alertas                      | Lista de notificações de mudança de nível com status lido/não lido                                        |
-| Perfil                       | Visualização e edição de dados pessoais, com avatar editável                                              |
+| Alertas                      | Lista de mudanças de nível com status lido/não lido (dados de exemplo)                                    |
+| Perfil                       | Dados pessoais e avatar (dados de exemplo)                                                                |
 | Sobre & Suporte              | Telas informativas estáticas com visão geral do app e canais de contato (WhatsApp, telefone, e-mail)      |
 
 ---
 
 ## Endpoints do Backend
 
-O app consome um backend REST (padrão `http://localhost:3000`) e um broker MQTT para os dados em tempo real.
+O app conversa com um backend REST em `http://localhost:3000` e com um broker MQTT para os dados em tempo real. O backend não faz parte deste repositório.
 
 **Reservatórios**
 
@@ -65,36 +67,25 @@ O app consome um backend REST (padrão `http://localhost:3000`) e um broker MQTT
 
 ## Screenshots
 
-**Login**
-![Login](docs/screenshots/login.jpg)
+| Login | Início | Alertas |
+| --- | --- | --- |
+| ![Login](docs/screenshots/login.jpg) | ![Início](docs/screenshots/home.jpg) | ![Alertas](docs/screenshots/alerts.jpg) |
 
-**Dashboard (Início)**
-![Dashboard](docs/screenshots/home.jpg)
-
-**Alertas**
-![Alertas](docs/screenshots/alerts.jpg)
-
-**Perfil**
-![Perfil](docs/screenshots/profile.jpg)
-
-**Sobre**
-![Sobre](docs/screenshots/about.jpg)
-
-**Suporte**
-![Suporte](docs/screenshots/support.jpg)
+| Perfil | Sobre | Suporte |
+| --- | --- | --- |
+| ![Perfil](docs/screenshots/profile.jpg) | ![Sobre](docs/screenshots/about.jpg) | ![Suporte](docs/screenshots/support.jpg) |
 
 ---
 
 ## Estrutura do Projeto
 
 ```
-├── assets/
-│   ├── logo.png
-│   └── avatar.png
 ├── docs/
 │   └── screenshots/           # Screenshots do README
 ├── src/
+│   ├── assets/                       # Logo e avatar
 │   └── screens/
+│       ├── __tests__/                # Testes de cada tela
 │       ├── LoadingScreen.js          # Animação de splash/loading
 │       ├── LoginScreen.js
 │       ├── RegisterScreen.js
@@ -123,8 +114,8 @@ O app consome um backend REST (padrão `http://localhost:3000`) e um broker MQTT
 
 **Core**
 
-- React Native
-- Expo
+- React Native 0.81
+- Expo SDK 54
 - React Navigation (Native Stack, Drawer, Bottom Tabs)
 
 **UI & Ícones**
@@ -145,6 +136,11 @@ O app consome um backend REST (padrão `http://localhost:3000`) e um broker MQTT
 
 - Axios / Fetch — comunicação com o backend REST
 
+**Testes**
+
+- Jest
+- React Native Testing Library
+
 ---
 
 ## Como Executar
@@ -152,15 +148,17 @@ O app consome um backend REST (padrão `http://localhost:3000`) e um broker MQTT
 **1. Clonar o repositório**
 
 ```bash
-git clone <repository-url>
-cd smart-reservoir
+git clone https://github.com/lucsemanoel/Smart_Reservoir.git
+cd Smart_Reservoir
 ```
 
 **2. Instalar as dependências**
 
 ```bash
-npm install
+npm install --legacy-peer-deps
 ```
+
+A opção é necessária porque o `react-native-svg-charts` pede uma versão mais antiga do `react-native-svg`.
 
 **3. Iniciar o servidor de desenvolvimento do Expo**
 
@@ -171,9 +169,27 @@ npx expo start
 **4. Executar em um dispositivo ou emulador**
 
 - Escaneie o QR code com o app Expo Go (Android/iOS), ou
-- Pressione `a` para o emulador Android / `i` para o simulador iOS
+- Pressione `a` para o emulador Android / `i` para o simulador iOS / `w` para o navegador
 
-> O app espera um backend REST rodando em `http://localhost:3000` (endpoints de reservatórios, usuários e monitoramento) e se conecta ao broker MQTT público `broker.emqx.io` para os dados de reservatório em tempo real.
+> As listas de reservatórios, usuários e monitoramento dependem do backend REST. Em um celular de verdade, `localhost` é o próprio celular: troque o endereço nos arquivos de `src/screens/` pelo IP do computador onde o backend está rodando.
+
+---
+
+## Testes
+
+```bash
+npm test
+```
+
+São 61 testes em 14 arquivos, que cobrem as telas: o que aparece, a validação dos formulários, a navegação e as respostas do backend, que são simuladas.
+
+---
+
+## Limitações Conhecidas
+
+- **Login:** as telas de login e cadastro ainda não conferem nem gravam nada; o botão de entrar abre o app direto.
+- **Dados de exemplo:** o gráfico de consumo, os alertas e o perfil mostram valores fixos.
+- **MQTT:** o broker é público e sem criptografia, então qualquer pessoa pode ler ou publicar nos tópicos. Use um broker privado para reservatórios de verdade.
 
 ---
 
